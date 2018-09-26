@@ -10,7 +10,6 @@ import org.springframework.web.server.session.WebSessionIdResolver;
 
 import lombok.extern.slf4j.Slf4j;
 
-//@EnableSpringWebSession
 @Configuration
 @EnableRedisWebSession
 @Slf4j
@@ -32,12 +31,14 @@ public class WebSessionConfiguration {
 		return new LettuceConnectionFactory(configuration);
 	}
 
-	
 	////////////////////////////////////////////////////////
 	//These are completely commented out...
 	//Replaced by Spring Reactive Redis Session.
 	//Keeping temporarily until proven not needed.
 	//////////////////////////////////////////////////////
+    //
+	// Requires useage of @EnableSpringWebSession up above
+	// 
 	//	@Bean
 	//	//public ReactiveSessionRepository<? extends Session> reactiveSessionRepository() {
 	//	public ReactiveSessionRepository<? extends Session> reactiveSessionRepository() {
