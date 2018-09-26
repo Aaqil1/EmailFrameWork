@@ -1,0 +1,24 @@
+[req]
+default_bits = 2048
+prompt = no
+default_md = sha256
+req_extensions = req_ext
+distinguished_name = dn
+
+[ dn ]
+C=US
+ST=New York
+L=New York
+O=Production Portal
+OU=Cantor Prime Services
+CN = primeportal.cad.local
+emailAddress = PBsupport@cantor.com
+
+[ req_ext ]
+subjectAltName = @alt_names
+
+[ alt_names ]
+DNS.1 = primeportal.cad.local
+DNS.2 = njcfsapp-vp2.ny.cantor.com
+DNS.3 = tbcfsapp-vp2.ny.cantor.com
+
