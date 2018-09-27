@@ -56,7 +56,7 @@ public class SecurityConfiguration {
                	.pathMatchers("/portal-core/public/**").permitAll()
                	.pathMatchers("/portal-core/auth/**").permitAll()
                	.pathMatchers("/favicon.ico").permitAll()
-  				.anyExchange().authenticated()
+  				.anyExchange().hasRole("USER")
   				.and()
   			/*.exceptionHandling()
 	  		    .accessDeniedHandler((exchange, exception) -> Mono.error(exception))
