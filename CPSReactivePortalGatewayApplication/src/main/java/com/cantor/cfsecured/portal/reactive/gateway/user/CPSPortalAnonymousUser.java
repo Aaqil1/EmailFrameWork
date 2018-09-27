@@ -20,9 +20,14 @@ import lombok.Data;
  *
  */
 public class CPSPortalAnonymousUser implements UserDetails {
-	private static final long serialVersionUID = -598009779935723007L;
-	private static final Collection<GrantedAuthority> authorities = Collections.singleton(new SimpleGrantedAuthority("ANONYMOUS"));
+	
+	private static final long serialVersionUID = 4711678257148686832L;
+
+	private static final Collection<GrantedAuthority> authorities = Collections
+			.unmodifiableCollection(Collections.singleton(new SimpleGrantedAuthority("ANONYMOUS")));
+	
 	private static final String pwd = UUID.randomUUID().toString();
+	
 	private static final String username = "anonymous";
 	
 	@Override

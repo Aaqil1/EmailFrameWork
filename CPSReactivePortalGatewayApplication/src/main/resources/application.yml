@@ -13,7 +13,12 @@ logging:
       springframework:
         security: TRACE
 
-cpsPortal:
+cpsportal:
+  schedulers:
+    ldap-scheduler-size: 20
+  webflux:
+    resource-path: static-web/
+    resource-path-type: classpath
   authservices:
     base-uri: /portal-core/auth
   error-page: /portal-core/error
@@ -75,6 +80,15 @@ server:
     key-store-password: changeit
     key-store-type: PKCS12
 
+cpsportal:
+  websession:
+    cookie-name: RCFPSSESSIOND
+    redis:
+      type: standalone
+      host-and-port:
+        - njcfsapp-vd2:6380
+      database: 5
+
 ---
 ##
 ## Beta deployment profile
@@ -90,6 +104,16 @@ server:
     key-store-password: changeit
     key-store-type: PKCS12
 
+cpsportal:
+  websession:
+    cookie-name: RCFPSSESSIONB
+    redis:
+      type: standalone
+      host-and-port:
+        - njcfsapp-vd2:6380
+      database: 0
+
+
 ---
 ##
 ## Prod deployment profile
@@ -104,3 +128,14 @@ server:
     key-store: classpath:ssl/prod.p12
     key-store-password: changeit
     key-store-type: PKCS12
+
+cpsportal:
+  websession:
+    cookie-name: RCFPSSESSION
+    redis:
+      type: standalone
+      host-and-port:
+        - tbcfsapp-vp2:6379
+        - njcfsapp-vp2:6379
+      database: 0
+    
