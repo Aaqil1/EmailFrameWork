@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="ISO-8859-1">
+	<title>Testing, Testing. 1,2,3.</title>
+</head>
+<body>
+   <h1 th:text="${message}"></h1>
+
+<form method="POST" action="uploadFile" enctype="multipart/form-data">
+    <table>
+        <tr>
+            <td><label path="file">Select file(s) to upload</label></td>
+            <td><input type="file" name="file" multiple/></td>
+        </tr>
+        <tr>
+            <td><input type="submit" value="Submit" /></td>
+        </tr>
+    </table>
+</form>
+
+</body>
+</html>
