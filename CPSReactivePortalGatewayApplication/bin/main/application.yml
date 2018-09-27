@@ -25,15 +25,10 @@ server:
     #path: ${cpsPortal.error-page}
   servlet:
     application-display-name: CPSReactivePortalGateway
-  port: 18443
   ssl:
     enabled: true
     enabled-protocols: TLSv1.2
     protocol: TLS
-    key-alias: serverkey
-    key-store: classpath:ssl/beta.p12
-    key-store-password: changeit
-    key-store-type: PKCS12
     trust-store: classpath:ssl/trustStore.p12
     trust-store-password: Cantor4me
 
@@ -55,3 +50,44 @@ cantorADldap:
   #   Run "nslookup" -> "set type=SRV" -> Search for "_ldap._tcp.cad.local"
   #   always use port 3268. it's the global catalog for searches across AD forest.
   #urls: ldap://tbpinfs0011.cad.local.:3268, ldap://tbpinfs0015.cad.local.:3268, ldap://nypinfs0012.cad.local.:3268, ldap://nyspinfg0012.cad.local.:3268
+
+  
+---
+spring:
+  profiles: default
+  
+server:
+  port: 11111
+  ssl:
+    key-alias: serverkey
+    key-store: classpath:ssl/beta.p12
+    key-store-password: changeit
+    key-store-type: PKCS12
+
+
+---
+spring:
+  profiles: beta
+  
+server:
+  port: 18443
+  ssl:
+    key-alias: serverkey
+    key-store: classpath:ssl/beta.p12
+    key-store-password: changeit
+    key-store-type: PKCS12
+  
+
+---
+spring:
+  profiles: production
+  
+server:
+  port: 18443
+  ssl:
+    key-alias: serverkey
+    key-store: classpath:ssl/prod.p12
+    key-store-password: changeit
+    key-store-type: PKCS12
+  
+  
