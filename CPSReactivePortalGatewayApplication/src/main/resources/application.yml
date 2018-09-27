@@ -88,6 +88,8 @@ cpsportal:
       host-and-port:
         - njcfsapp-vd2:6380
       database: 5
+      password: Redis4meBeta
+
 
 ---
 ##
@@ -112,6 +114,7 @@ cpsportal:
       host-and-port:
         - njcfsapp-vd2:6380
       database: 0
+      password: Redis4meBeta
 
 
 ---
@@ -138,4 +141,6 @@ cpsportal:
         - tbcfsapp-vp2:6379
         - njcfsapp-vp2:6379
       database: 0
+      password: Redis4meProd
+
     

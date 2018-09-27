@@ -1,6 +1,7 @@
 package com.cantor.cfsecured.portal.reactive.gateway.webflux;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -25,7 +26,7 @@ public class WebFluxConfiguration implements WebFluxConfigurer {
 	@NotBlank
 	private String resource_path;
 	
-	@NotBlank
+	@Pattern(regexp = "classpath|filesystem", flags = Pattern.Flag.CASE_INSENSITIVE)
 	private String resource_path_type;
 
 

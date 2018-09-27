@@ -69,7 +69,7 @@ public class CPSPortalMapReactiveUserDetailsService  implements ReactiveUserDeta
 			synchronized(this) {
 				if( this.users == null ) {
 					this.users = CacheBuilder.newBuilder()
-			        		.maximumSize(1000)
+			        		.maximumSize(150)
 			            	.expireAfterWrite(2, TimeUnit.MINUTES)
 			            	.build(new CacheLoader<String, UserDetails>() {
 			            		public UserDetails load(String key) throws Exception {

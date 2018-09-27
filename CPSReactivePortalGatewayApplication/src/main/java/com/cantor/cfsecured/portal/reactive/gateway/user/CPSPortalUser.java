@@ -2,6 +2,7 @@
 package com.cantor.cfsecured.portal.reactive.gateway.user;
 
 import java.util.Collection;
+import java.util.Collections;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.core.CredentialsContainer;
@@ -71,6 +72,12 @@ public class CPSPortalUser implements UserDetails, CredentialsContainer {
 			return this;
 		}
 
+		@Override
+		public CPSPortalUserBuilder authorities(Collection<? extends GrantedAuthority> authorities) {
+			super.authorities = Collections.unmodifiableCollection(authorities);
+			return this;
+		}
+	
 		@Override
 		public CPSPortalUserBuilder password(String password) {
 			// must do on build rather than in the getter

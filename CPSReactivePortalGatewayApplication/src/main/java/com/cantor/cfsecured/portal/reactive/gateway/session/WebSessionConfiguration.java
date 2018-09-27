@@ -14,6 +14,7 @@ import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.connection.RedisPassword;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.session.data.redis.config.annotation.web.server.EnableRedisWebSession;
@@ -48,6 +49,9 @@ public class WebSessionConfiguration {
 
 		@Min(0) @Max(16)
 		private int database;
+		
+		@ToString.Exclude
+		private String password;
 	}
 	
 
@@ -72,18 +76,17 @@ public class WebSessionConfiguration {
 	    	break;
 	    case "cluster":
 	    case "sentinel":
-	    	throw new IllegalArgumentException("redis type not supported yet "+redis.type);
+	    	throw new IllegalArgumentException("redis type not supported (yet): "+redis.type);
 	    }
 	    
-	    
-	    for( String hp : redis.host_and_port ) {
-	    	String[] result = StringUtils.tokenizeToStringArray(hp, ":");
+	    //for( String hp : redis.host_and_port ) {
+	    //	String[] result = StringUtils.tokenizeToStringArray(hp, ":");
+	    	String[] result = StringUtils.tokenizeToStringArray(redis.host_and_port.get(0), ":");
 	    	configuration.setHostName(result[0]);
 	    	configuration.setPort(NumberUtils.createInteger(result[1]));
-	    	
-	    }
+	    //}
 	    configuration.setDatabase(redis.database);
-	    //configuration.setPassword(RedisPassword.of(env.getRequiredProperty("cpsPortal.redis.pwd)));
+	    configuration.setPassword(RedisPassword.of(redis.password));
 
 		log.info("Redis Configuration = {}",ReflectionToStringBuilder.toString(configuration));
 		return new LettuceConnectionFactory(configuration);
