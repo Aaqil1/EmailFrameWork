@@ -78,7 +78,6 @@ dependencyManagement {
 	}
 }
 
-/*
 node {
     version = "8.12.0"
     download = true
@@ -116,5 +115,3 @@ task copyClientDist(type: Copy, dependsOn: [ 'buildClient',
 //processResources.dependsOn(addClientDistToGit)
 //Do not auto commit on build
 processResources.dependsOn(copyClientDist)
-
-*/
