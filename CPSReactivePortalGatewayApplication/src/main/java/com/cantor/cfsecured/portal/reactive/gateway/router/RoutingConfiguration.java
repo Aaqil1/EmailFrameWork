@@ -5,11 +5,11 @@ import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-@Configuration
+//@Configuration
 public class RoutingConfiguration {
 	
-	@Bean
-	public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
+	//@Bean
+	/*public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
 		// @formatter:off
 		
 		// cheesy workaround while I reverse entineer the RouteDefinitionRepository
@@ -21,20 +21,14 @@ public class RoutingConfiguration {
 		String gridui = System.getProperty("gridUIHost", "http://localhost:8502");
 				
 		return builder.routes()
-				.route("testing", r -> r.path("/testing/**")
-						.filters(f -> f.preserveHostHeader().secureHeaders()) 
-						.uri(testing))
-				.route("CSS", r -> r.path("/css/**")
-						.filters(f -> f.preserveHostHeader().secureHeaders()) 
-						.uri(css))
-				.route("GridAPI", r -> r.path("/api/grid/**")
-						.filters(f -> f.preserveHostHeader().secureHeaders()) 
-						.uri(gridapi))
+				.route("testing", r -> r.path("/testing/**").filters(f -> f.preserveHostHeader().secureHeaders()).uri(testing))
+				.route("CSS", r -> r.path("/css/**").filters(f -> f.preserveHostHeader().secureHeaders()).uri(css))
+				.route("GridAPI", r -> r.path("/api/grid/**").filters(f -> f.preserveHostHeader().secureHeaders()).uri(gridapi))
 				.route("GridUI", r -> r.path("/ui/grid/**")
 						.filters(f -> f.preserveHostHeader().secureHeaders()) 
 						.uri(gridui))
 				.build();
 		// @formatter:on
-	}
+	}*/
 	
 }

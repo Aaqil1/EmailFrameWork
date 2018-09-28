@@ -16,6 +16,8 @@ logging:
 cpsportal:
   schedulers:
     ldap-scheduler-size: 20
+  router:
+    routes-refresh-interval-seconds: 300
   webflux:
     resource-path: static-web/
     resource-path-type: classpath
@@ -76,6 +78,7 @@ cantorADldap:
 ############################################################################################
   
 ---
+############################################################################################
 ##
 ## Default profile if one is not specified above or with -Dspring.profiles.active=
 ##
@@ -102,11 +105,12 @@ cpsportal:
       database: 5
       password: Redis4meBeta
   portaldb:
-    jdbc-url: jdbc:postgresql://njcfsapp-vd2:5433/cpsportal
+    jdbc-url: jdbc:postgresql://njcfsapp-vd2:5433/cpsportaldev
     password: Portal4me
-    username: cpsportal
+    username: cpsportaldev
 
 ---
+############################################################################################
 ##
 ## Beta deployment profile
 ##
@@ -137,6 +141,7 @@ cpsportal:
     username: cpsportal
 
 ---
+############################################################################################
 ##
 ## Prod deployment profile
 ##
@@ -165,4 +170,4 @@ cpsportal:
     jdbc-url: jdbc:postgresql://tbcfsapp-vp2:5432/cpsportal
     password: Portal4me
     username: cpsportal
-      
+
