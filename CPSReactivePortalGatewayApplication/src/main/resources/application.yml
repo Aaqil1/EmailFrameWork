@@ -22,6 +22,12 @@ cpsportal:
   authservices:
     base-uri: /portal-core/auth
   error-page: /portal-core/error
+  portaldb:
+    connection-test-query: SELECT 1
+    driver-class-name: org.postgresql.Driver
+    maximumPoolSize: 15
+    minimumIdle: 2
+    read-only: false
 
 server:
   compression:
@@ -38,6 +44,8 @@ server:
   servlet:
     application-display-name: CPSReactivePortalGateway
   ssl:
+    key-alias: serverkey
+    key-store-type: PKCS12
     enabled: true
     enabled-protocols: TLSv1.2
     protocol: TLS
@@ -45,6 +53,8 @@ server:
     trust-store-password: Cantor4me
 
 spring:
+  flyway:
+    table: cpsportalproxy_schema_ver
   cloud:
     gateway:
       httpclient:
@@ -71,14 +81,16 @@ cantorADldap:
 ##
 spring:
   profiles: default
+  flyway:
+    table: cpsportalproxy_schema_ver_default
+    enabled: true
+  
   
 server:
   port: 11111
   ssl:
-    key-alias: serverkey
     key-store: classpath:ssl/beta.p12
     key-store-password: changeit
-    key-store-type: PKCS12
 
 cpsportal:
   websession:
@@ -89,7 +101,10 @@ cpsportal:
         - njcfsapp-vd2:6380
       database: 5
       password: Redis4meBeta
-
+  portaldb:
+    jdbc-url: jdbc:postgresql://njcfsapp-vd2:5433/cpsportal
+    password: Portal4me
+    username: cpsportal
 
 ---
 ##
@@ -97,14 +112,15 @@ cpsportal:
 ##
 spring:
   profiles: beta
+  flyway:
+    enabled: true
+  
   
 server:
   port: 18443
   ssl:
-    key-alias: serverkey
     key-store: classpath:ssl/beta.p12
     key-store-password: changeit
-    key-store-type: PKCS12
 
 cpsportal:
   websession:
@@ -115,7 +131,10 @@ cpsportal:
         - njcfsapp-vd2:6380
       database: 0
       password: Redis4meBeta
-
+  portaldb:
+    jdbc-url: jdbc:postgresql://njcfsapp-vd2:5433/cpsportal
+    password: Portal4me
+    username: cpsportal
 
 ---
 ##
@@ -123,14 +142,14 @@ cpsportal:
 ##
 spring:
   profiles: production
+  flyway:
+    enabled: true
   
 server:
   port: 18443
   ssl:
-    key-alias: serverkey
     key-store: classpath:ssl/prod.p12
     key-store-password: changeit
-    key-store-type: PKCS12
 
 cpsportal:
   websession:
@@ -142,5 +161,8 @@ cpsportal:
         - njcfsapp-vp2:6379
       database: 0
       password: Redis4meProd
-
-    
+  portaldb:
+    jdbc-url: jdbc:postgresql://tbcfsapp-vp2:5432/cpsportal
+    password: Portal4me
+    username: cpsportal
+      
