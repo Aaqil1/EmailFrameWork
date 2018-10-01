@@ -14,6 +14,7 @@ import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.redis.connection.RedisPassword;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
@@ -24,13 +25,15 @@ import org.springframework.web.server.session.CookieWebSessionIdResolver;
 import org.springframework.web.server.session.WebSessionIdResolver;
 
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
 
+@Profile("!default")
 @Configuration
-@EnableRedisWebSession
 @ConfigurationProperties(prefix = "cpsportal.websession")
-@Data
+@EnableRedisWebSession( maxInactiveIntervalInSeconds = 43200 ) //12hr
 @Slf4j
 @Validated
 public class WebSessionConfiguration {
@@ -39,11 +42,10 @@ public class WebSessionConfiguration {
 	@Data
 	@Validated
 	public static final class Redis {
-		// yes, I can create a custom validator.  this is one line.  go away.
 		@Pattern(regexp = "standalone|cluster|sentinel", flags = Pattern.Flag.CASE_INSENSITIVE)
 		private String type;
 
-		// TODO - change to InetAddress or something and validate?
+		// TODO - change to InetAddress or something and validate on creation?
 		@NotEmpty
 		private List<String> host_and_port = new ArrayList<String>();
 
@@ -54,16 +56,18 @@ public class WebSessionConfiguration {
 		private String password;
 	}
 	
-
-	@Size(max = 20, min = 4) // ensure uniqueness but not too much.
-	private String cookie_name;
-    
+	@Getter
 	private final Redis redis = new Redis();
+	
+	@Size(max = 20, min = 4) // ensure uniqueness but not too much.
+	@Getter @Setter
+	private String cookie_name;
 	
 	@Bean
 	public WebSessionIdResolver cookieSerializer() {
 		CookieWebSessionIdResolver serializer = new CookieWebSessionIdResolver();
 		serializer.setCookieName(cookie_name);
+		//serializer.addCookieInitializer() //available in 5.1! 
 		return serializer;
 	}
 	
@@ -87,7 +91,7 @@ public class WebSessionConfiguration {
 	    //}
 	    configuration.setDatabase(redis.database);
 	    configuration.setPassword(RedisPassword.of(redis.password));
-
+	    
 		log.info("Redis Configuration = {}",ReflectionToStringBuilder.toString(configuration));
 		return new LettuceConnectionFactory(configuration);
 	}

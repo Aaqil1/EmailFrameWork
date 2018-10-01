@@ -1,23 +1,11 @@
 package com.cantor.cfsecured.portal.reactive.gateway.user;
 
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.ReactiveUserDetailsService;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
-
-import com.cantor.cfsecured.portal.reactive.gateway.ldap.LdapSearchService;
-import com.google.common.cache.CacheBuilder;
-import com.google.common.cache.CacheLoader;
-import com.google.common.cache.LoadingCache;
 
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
-import reactor.core.scheduler.Schedulers;
 
 @Component
 @Slf4j
@@ -25,7 +13,15 @@ import reactor.core.scheduler.Schedulers;
 //
 // makes a semi-non-blocking service out of LDAP or DB.
 // 
-public class CPSPortalMapReactiveUserDetailsService  implements ReactiveUserDetailsService, UserDetailsService  {
+public class CPSPortalMapReactiveUserDetailsService implements ReactiveUserDetailsService {
+	
+	@Override
+	public Mono<UserDetails> findByUsername(String username) {
+		log.error("CPSPortalMapReactiveUserDetailsService usage removed - should not be called, ever.");
+		throw new UnsupportedOperationException();
+	} 
+
+	/* , UserDetailsService  {
 	private LoadingCache<String, UserDetails> users;
 	
 	@Autowired
@@ -88,5 +84,5 @@ public class CPSPortalMapReactiveUserDetailsService  implements ReactiveUserDeta
 		}
 		return this.users;
 		
-	}
+	}*/
 }
