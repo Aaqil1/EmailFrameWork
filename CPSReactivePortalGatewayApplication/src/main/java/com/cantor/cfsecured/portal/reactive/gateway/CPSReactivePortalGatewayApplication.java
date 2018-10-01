@@ -4,10 +4,17 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
+import lombok.extern.slf4j.Slf4j;
+
 @SpringBootApplication
 @EnableScheduling
+@Slf4j
 public class CPSReactivePortalGatewayApplication {
 	public static void main(String[] args) {
+		if(System.getProperty("reactor.netty.http.server.accessLogEnabled") == null) {
+			log.debug("reactor.netty.http.server.accessLogEnabled changed to TRUE");
+			System.setProperty("reactor.netty.http.server.accessLogEnabled","true");
+		}
 		SpringApplication.run(CPSReactivePortalGatewayApplication.class, args);
 	}
 }

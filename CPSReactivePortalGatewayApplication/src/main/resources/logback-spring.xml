@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+	<include
+		resource="org/springframework/boot/logging/logback/base.xml" />
+
+	<springProperty scope="context" name="logpath"
+		source="logging.path" defaultValue="logs" />
+
+	<appender name="accessLog"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${logpath}/access.log</file>
+		<encoder>
+			<pattern>%d{HH:mm:ss.SSS} %msg%n</pattern>
+		</encoder>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<!-- daily rollover -->
+			<fileNamePattern>access.%d{yyyy-MM-dd}.log</fileNamePattern>
+
+			<!-- keep 90 days' worth of history capped at 3GB total size -->
+			<maxHistory>90</maxHistory>
+			<totalSizeCap>5GB</totalSizeCap>
+		</rollingPolicy>
+	</appender>
+
+	<appender name="asyncAccess"
+		class="ch.qos.logback.classic.AsyncAppender">
+		<appender-ref ref="accessLog" />
+		<queueSize>10000</queueSize>
+		<discardingThreshold>0</discardingThreshold>
+	</appender>
+
+	<appender name="requestTrace"
+		class="ch.qos.logback.core.FileAppender">
+		<file>${logpath}/request_trace.log</file>
+		<encoder>
+			<pattern>%msg%n</pattern>
+		</encoder>
+	</appender>
+
+	<appender name="asyncRequest"
+		class="ch.qos.logback.classic.AsyncAppender">
+		<appender-ref ref="requestTrace" />
+		<queueSize>10000</queueSize>
+		<discardingThreshold>0</discardingThreshold>
+	</appender>
+
+	<logger name="reactor.netty.http.server.AccessLog" level="INFO"
+		additivity="false">
+		<appender-ref ref="asyncAccess" />
+	</logger>
+
+	<logger
+		name="com.cantor.cfsecured.portal.reactive.gateway.webfilter"
+		level="INFO" additivity="false">
+		<appender-ref ref="asyncRequest" />
+	</logger>
+
+	<!-- springProfile name="dev,staging"> <logger name="guru.springframework.controllers" 
+		level="DEBUG" additivity="false"> <appender-ref ref="CONSOLE" /> </logger>> 
+		</springProfile> <springProfile name="production"> <logger name="guru.springframework.controllers" 
+		level="WARN" additivity="false"> <appender-ref ref="FILE" /> </logger> </springProfile -->
+
+</configuration>
