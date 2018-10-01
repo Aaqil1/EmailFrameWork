@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.FileSystemResource;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.reactive.config.EnableWebFlux;
 import org.springframework.web.reactive.config.WebFluxConfigurer;
 import org.springframework.web.reactive.function.server.RouterFunction;
@@ -21,6 +22,7 @@ import lombok.Data;
 @ConfigurationProperties(prefix = "cpsportal.webflux")
 @EnableWebFlux
 @Data
+@Validated
 public class WebFluxConfiguration implements WebFluxConfigurer {
 
 	@NotBlank
