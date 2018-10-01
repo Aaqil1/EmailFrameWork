@@ -2,10 +2,10 @@ package com.cantor.cfsecured.portal.reactive.gateway.router;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+
+import javax.annotation.PostConstruct;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,20 +38,34 @@ public class CPSPortalRouteDefinitionRepository implements RouteDefinitionReposi
 	
 	private ApplicationEventPublisher applicationEventPublisher;
 	
-	private Map<String, RouteDefinition> routes = Collections.emptyMap();
+	private Map<String, RouteDefinition> routes;
 
 	private final String loadFiltersSql = "select * from filter_definition";
 	
 	private final String loadPredicatesSql = "select * from predicate_definition";
 	
-	private final String loadRoutesSql = "select r.route_id, r.route_uri_and_pred, r.route_order, 'filter' arg_type, rf.filter_id id, rf.filter_order ordering\r\n" + 
+	private final String loadRoutesSql = ""
+			+ "select r.route_id, r.route_uri_and_pred, r.route_order, 'filter' arg_type, rf.filter_id id, rf.filter_order ordering\r\n" + 
 			"from route_definition r, route_filters rf\r\n" + 
-			"where r.route_id=rf.route_id\r\n" + 
-			"union \r\n" + 
+			"where rf.filter_order >= 0 and r.route_order >= 0\r\n" + 
+			"and r.route_id=rf.route_id \r\n" + 
+			"UNION\r\n" + 
+			"select r.route_id, r.route_uri_and_pred, r.route_order, 'filter' arg_type, rf.filter_id id, rf.filter_order ordering\r\n" + 
+			"from route_definition r, route_filters rf\r\n" + 
+			"where rf.filter_order >= 0 and r.route_order >= 0\r\n" + 
+			"and rf.route_id='*' AND NOT EXISTS (select 1 from route_filters ff where ff.route_id=r.route_id and ff.filter_id=rf.filter_id and ff.filter_order < 0 )\r\n" + 
+			"UNION\r\n" + 
 			"select r.route_id, r.route_uri_and_pred, r.route_order, 'predicate' arg_type, rp.pred_id id, rp.pred_order ordering\r\n" + 
 			"from route_definition r, route_predicates rp\r\n" + 
-			"where r.route_id=rp.route_id\r\n" + 
-			"order by route_id, route_order, arg_type, ordering, id\r\n";			
+			"where rp.pred_order >= 0 and r.route_order >= 0\r\n" + 
+			"and r.route_id=rp.route_id \r\n" + 
+			"UNION\r\n" + 
+			"select r.route_id, r.route_uri_and_pred, r.route_order, 'predicate' arg_type, rp.pred_id id, rp.pred_order ordering\r\n" + 
+			"from route_definition r, route_predicates rp\r\n" + 
+			"where rp.pred_order >= 0 and r.route_order >= 0\r\n" + 
+			"and r.route_id=rp.route_id \r\n" + 
+			"and rp.route_id='*' AND NOT EXISTS (select 1 from route_predicates pp where pp.route_id=r.route_id and pp.pred_id=rp.pred_id and rp.pred_order < 0 ) \r\n" + 
+			"order by route_order, route_id, arg_type, ordering, id";			
 	
 	@Autowired
 	@Qualifier("PortalProxyJdbcTemplate")
@@ -60,18 +74,14 @@ public class CPSPortalRouteDefinitionRepository implements RouteDefinitionReposi
 	@Override
 	public void setApplicationEventPublisher(ApplicationEventPublisher applicationEventPublisher) {
 		this.applicationEventPublisher = applicationEventPublisher;
-		
 	}
 	
-	public CPSPortalRouteDefinitionRepository() { }
+	public CPSPortalRouteDefinitionRepository() { 
+		log.debug("New CPSPortalRouteDefinitionRepository");
+	}
 	
 	@Override
 	public Flux<RouteDefinition> getRouteDefinitions() {
-		if( routes.isEmpty() ) {
-			// hacky fallback for the 5ms where a user may hit the proxy on restart 
-			// but before the scheduled load() job runs, or if scheduler is broken.
-			load();
-		}
 		return Flux.fromIterable(routes.values());
 	}
 
@@ -100,7 +110,8 @@ public class CPSPortalRouteDefinitionRepository implements RouteDefinitionReposi
 		
 	}
 	
-	@Scheduled(fixedDelayString = "${cpsportal.router.routes-refresh-interval-seconds}000" ) 
+	@Scheduled( fixedDelayString = "${cpsportal.router.routes-refresh-interval-seconds}000", initialDelayString="${cpsportal.router.routes-refresh-interval-seconds}000" ) 
+	@PostConstruct
 	private void load() {
 		try {
 			log.info("Loading new routes and associated filters/predicates.");
@@ -160,11 +171,16 @@ public class CPSPortalRouteDefinitionRepository implements RouteDefinitionReposi
 			        return mapRet;
 			    }
 			});
-
+			
+			if( r.isEmpty() ) {
+				log.error("Ignoring empty routes in load() and silently using existing ones");
+				return;
+			}
 			log.info("Setting RouteDefinitions = {}", r);
 			this.routes = r;
 		} finally {
 			// even publish on failures
+			log.debug("Publishing RefreshRoutesEvent event");
 			this.applicationEventPublisher.publishEvent(new RefreshRoutesEvent(this));
 		}
 	}
