@@ -17,7 +17,7 @@ VALUES
 INSERT INTO "public"."route_filters" (route_id,filter_id,filter_order) 
 VALUES 
 ('*','secure',0),
-('*','session',0).
+('*','session',0),
 ('*','preserve',1);
 
 
