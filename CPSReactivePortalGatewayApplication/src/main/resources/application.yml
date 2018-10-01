@@ -5,17 +5,33 @@
 ####
 
 ##debug: true
+##trace: true
 
 logging:
+  ## additional appenders in logback-spring.xml
+  path: /appl/cpbsvcs/app/logs
+  file:
+    max-history: 30
   level:
     root: INFO
     org:
       springframework:
-        security: TRACE
+        security:
+          ldap: TRACE
+          web:
+            server: TRACE
+            session: TRACE
+    com:
+      cantor:
+        cfsecured:
+          portal:
+            reactive:
+              gateway:
+                ldap: TRACE
 
 cpsportal:
   schedulers:
-    ldap-scheduler-size: 20
+    threadpool-task-scheduler-size: 20
   router:
     routes-refresh-interval-seconds: 300
   webflux:
@@ -55,6 +71,8 @@ server:
     trust-store-password: Cantor4me
 
 spring:
+  session:
+    timeout: 12h
   flyway:
     table: cpsportalproxy_schema_ver
   cloud:
@@ -64,16 +82,15 @@ spring:
           useInsecureTrustManager: true
 
 cantorADldap:
-  userId: ser-cfsecured
-  userPassword: Cantor4me!
   ad-domain-fqdn: cad.local
   basedn: 
-  ##ad-domain-use-global-catalog: false
   #
   #   force a specific set of URLs. To find more AD LDAP servers:
   #   Run "nslookup" -> "set type=SRV" -> Search for "_ldap._tcp.cad.local"
   #   always use port 3268. it's the global catalog for searches across AD forest.
   #urls: ldap://tbpinfs0011.cad.local.:3268, ldap://tbpinfs0015.cad.local.:3268, ldap://nypinfs0012.cad.local.:3268, ldap://nyspinfg0012.cad.local.:3268
+  ##ad-domain-use-global-catalog: false
+
 
 ############################################################################################
   
@@ -86,11 +103,36 @@ spring:
   profiles: default
   flyway:
     table: cpsportalproxy_schema_ver_default
-    enabled: true
-  
+    enabled: false
+
+logging:
+  path: logs
   
 server:
   port: 11111
+  ssl:
+    key-store: classpath:ssl/beta.p12
+    key-store-password: changeit
+
+cpsportal:
+  portaldb:
+    jdbc-url: jdbc:postgresql://njcfsapp-vd2:5433/cpsportaldev
+    password: Portal4me
+    username: cpsportaldev
+
+---
+############################################################################################
+##
+## DEV
+##
+spring:
+  profiles: dev
+  flyway:
+    table: cpsportalproxy_schema_ver
+    enabled: true
+
+server:
+  port: 12345
   ssl:
     key-store: classpath:ssl/beta.p12
     key-store-password: changeit
@@ -102,7 +144,7 @@ cpsportal:
       type: standalone
       host-and-port:
         - njcfsapp-vd2:6380
-      database: 5
+      database: 2
       password: Redis4meBeta
   portaldb:
     jdbc-url: jdbc:postgresql://njcfsapp-vd2:5433/cpsportaldev
@@ -129,7 +171,7 @@ server:
 cpsportal:
   websession:
     cookie-name: RCFPSSESSIONB
-    redis:
+    redis: 
       type: standalone
       host-and-port:
         - njcfsapp-vd2:6380
