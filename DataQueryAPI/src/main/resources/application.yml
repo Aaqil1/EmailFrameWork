@@ -1,0 +1,192 @@
+#Application
+spring:
+  application:
+    name: DataQueryAPI
+  jmx:
+    enabled: false
+    
+#Metrics
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,loggers,logfile
+info:
+  app:
+    name: DataQueryAPI
+    description: This is Data Query API
+    version: ${version}
+    
+#Logging
+logging:
+  level:
+    org:
+      springframework:
+        security: INFO
+        web: INFO
+    root: INFO
+
+#Server
+server: 
+  servlet:
+    context-path: /api/grid
+    application-display-name: DataQueryAPI
+  connection-timeout: 60000
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain,application/javascript,text/css
+  error:
+    whitelabel:
+      enabled: true
+ 
+############################################################################################
+
+
+  
+---     
+############################################################################################
+##
+## Default profile if one is not specified above or with -Dspring.profiles.active=
+##
+
+logging:
+  level:
+    com:
+      cantor:
+        dataquery:
+          api: TRACE
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+  file: ./logs/dataquery-api.log
+  
+spring:
+  profiles: default
+  portal-db:     
+    connection-test-query: SELECT 1
+    driver-class-name: org.postgresql.Driver
+    maximumPoolSize: 15
+    minimumIdle: 2
+    read-only: false
+    jdbc-url: jdbc:postgresql://njcfsapp-vd2:5433/cpsportaldev
+    password: Portal4me 
+    username: cpsportaldev
+  cpb-dw-db:
+    connection-test-query: SELECT 1
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    maximumPoolSize: 15
+    minimumIdle: 2
+    read-only: false
+    jdbc-url: jdbc:sqlserver://db-beta-cfsecured:1433;databaseName=CPB_DW
+    password: Cantor4me
+    username: cpbsvcs
+  p3-sybase-db:
+    connection-test-query: SELECT 1
+    driver-class-name: com.sybase.jdbc4.jdbc.SybDriver
+    maximumPoolSize: 15
+    minimumIdle: 2
+    read-only: false
+    jdbc-url: jdbc:sybase:Tds:sybuscfgprd02:7000/P3_data
+    password: Cantor4me
+    username: cpbsvcs
+      
+server:
+  port: 8082
+  
+  
+---
+############################################################################################
+##
+## Beta deployment profile
+##
+
+logging:
+  level:
+    com:
+      cantor:
+        dataquery:
+          api: TRACE
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file: ./logs/dataquery-api.log  
+spring:
+  profiles: beta
+  portal-db:     
+    connection-test-query: SELECT 1
+    driver-class-name: org.postgresql.Driver
+    maximumPoolSize: 15
+    minimumIdle: 2
+    read-only: false
+    jdbc-url: jdbc:postgresql://njcfsapp-vd2:5433/cpsportal
+    password: Portal4me 
+    username: cpsportal
+  cpb-dw-db:
+    connection-test-query: SELECT 1
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    maximumPoolSize: 15
+    minimumIdle: 2
+    read-only: false
+    jdbc-url: jdbc:sqlserver://db-dev-cfsecured:1433;databaseName=CPB_DW
+    password: Cantor4me
+    username: cpbsvcs
+  p3-sybase-db:
+    connection-test-query: SELECT 1
+    driver-class-name: com.sybase.jdbc4.jdbc.SybDriver
+    maximumPoolSize: 15
+    minimumIdle: 2
+    read-only: false
+    jdbc-url: jdbc:sybase:Tds:sybuscfgprd02:7000/P3_data
+    password: Cantor4me
+    username: cpbsvcs 
+
+server:
+  port: 8082
+
+  
+---      
+############################################################################################
+##
+## Prod deployment profile
+##
+logging:
+  level:
+    com:
+      cantor:
+        dataquery:
+          api: TRACE
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file: ./logs/dataquery-api.log
+      
+spring:
+  profiles: production
+  portal-db:     
+    connection-test-query: SELECT 1
+    driver-class-name: org.postgresql.Driver
+    maximumPoolSize: 15
+    minimumIdle: 2
+    read-only: false
+    jdbc-url: jdbc:postgresql://tbcfsapp-vp2:5432/cpsportal
+    password: Portal4me 
+    username: cpsportal
+  cpb-dw-db:
+    connection-test-query: SELECT 1
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    maximumPoolSize: 15
+    minimumIdle: 2
+    read-only: false
+    jdbc-url: jdbc:sqlserver://db-prod-cfsecured:1433;databaseName=CPB_DW
+    password: Cantor4me
+    username: cpbsvcs
+  p3-sybase-db:
+    connection-test-query: SELECT 1
+    driver-class-name: com.sybase.jdbc4.jdbc.SybDriver
+    maximumPoolSize: 15
+    minimumIdle: 2
+    read-only: false
+    jdbc-url: jdbc:sybase:Tds:sybuscfgprd02:7000/P3_data
+    password: Cantor4me
+    username: cpbsvcs
+     
+server:
+  port: 8082
