@@ -18,7 +18,7 @@ apply plugin: 'maven'
 apply plugin: 'eclipse'
 apply plugin: 'org.springframework.boot'
 apply plugin: 'io.spring.dependency-management'
-//apply plugin: "com.moowork.node"
+apply plugin: "com.moowork.node"
 
 group = 'com.cantor.cfsecured.portal.reactive.gateway'
 version = '1.0.0-SNAPSHOT'
@@ -68,8 +68,6 @@ dependencies {
 	compile("com.google.guava:guava:${googleGuavaVersion}")
 	
 	compileOnly("org.springframework.boot:spring-boot-configuration-processor")
-
-
 	testCompile("org.springframework.boot:spring-boot-starter-test")
 	testCompile("io.projectreactor:reactor-test")
 }
@@ -80,7 +78,7 @@ dependencyManagement {
 	}
 }
 
-/*
+
 node {
     version = "8.12.0"
     download = true
@@ -118,4 +116,3 @@ task copyClientDist(type: Copy, dependsOn: [ 'buildClient',
 //processResources.dependsOn(addClientDistToGit)
 //Do not auto commit on build
 processResources.dependsOn(copyClientDist)
-*/
