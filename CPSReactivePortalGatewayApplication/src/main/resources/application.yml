@@ -19,15 +19,15 @@ logging:
         security:
           ldap: TRACE
           web:
-            server: TRACE
-            session: TRACE
+            server: DEBUG
+            session: DEBUG
     com:
       cantor:
         cfsecured:
           portal:
             reactive:
               gateway:
-                ldap: TRACE
+                ldap: DEBUG
 
 cpsportal:
   schedulers:
@@ -92,7 +92,9 @@ spring:
       httpclient:
         ssl:
           useInsecureTrustManager: true
-
+      filter:
+        secure-headers:
+          content-security-policy: "default-src 'self' ; script-src 'self' ; style-src 'self' ; img-src * ; font-src * ; connect-src 'self' ; media-src * ; object-src 'self' ; child-src 'self' ;"
 
 
 ############################################################################################

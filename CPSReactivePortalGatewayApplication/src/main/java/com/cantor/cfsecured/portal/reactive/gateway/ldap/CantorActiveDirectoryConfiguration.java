@@ -7,7 +7,10 @@ import java.util.Comparator;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.SortedMap;
-import java.util.TreeMap;
+import java.util.concurrent.ConcurrentSkipListMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import javax.annotation.PostConstruct;
 import javax.naming.Context;
@@ -65,8 +68,10 @@ public class CantorActiveDirectoryConfiguration {
 	public void initialize() {
 		if( (urls == null || urls.length<1) && StringUtils.isEmpty(ad_domain_fqdn)) {
 			throw new IllegalArgumentException("CantorActiveDirectoryConfiguration - urls or domain must be defined");
+		
 		} else if( (urls != null && urls.length>0) && StringUtils.isNotEmpty(ad_domain_fqdn)) {
 			log.info("Using hard-coded list of URLs - ignoring ad_domain_fqdn {}", ad_domain_fqdn);
+		
 		} else if (!StringUtils.isEmpty(ad_domain_fqdn)) {
 			String[] autoDiscoveredURLs = nsLookup(ad_domain_fqdn);
 			if(autoDiscoveredURLs != null && autoDiscoveredURLs.length>0) {
@@ -75,6 +80,7 @@ public class CantorActiveDirectoryConfiguration {
 				urls = sortLdapServerListByLatency(urls); 
 			}
 		}
+		
 		fullLdapURL = StringUtils.join(urls, ' ');
 		log.info("Using LDAP URL: {}", fullLdapURL);
 	}
@@ -89,7 +95,7 @@ public class CantorActiveDirectoryConfiguration {
 			DirContext ctx = new InitialDirContext(env);
 			Attributes attributes = ctx.getAttributes(String.format("_ldap._tcp.%s", argDomain),
 					new String[] { "srv" });
-			// try thrice to get the KDC servers before throwing error
+			// try 3 times.
 			for (int i = 0; i < 3; i++) {
 				log.info("DNS Query attempt #{}",i);
 				Attribute a = attributes.get("srv");
@@ -118,40 +124,56 @@ public class CantorActiveDirectoryConfiguration {
 
 	private static String[] sortLdapServerListByLatency(String[] urls) {
 		try {
-			SortedMap<Long, String> list = new TreeMap<Long, String>(new Comparator<Long>() {
+			log.info("Pinging all {} servers to determine closest...", urls.length );
+			ExecutorService ex = Executors.newFixedThreadPool(10);
+			
+			SortedMap<Long, String> list = new ConcurrentSkipListMap<Long, String>(new Comparator<Long>() {
 				public int compare(Long o1, Long o2) {
 					return o1.compareTo(o2);
 				}
 			});
+			
 			for (String url : urls) {
-				URI u = new URI(url);
-				String host = u.getHost();
-				long rtt = ping(host, 2500);
-				list.put(rtt, host);
-				log.debug("LDAP Host Ping {} - {}ms", host, rtt);
+				ex.submit(new Runnable() {
+					@Override
+					public void run() {
+						try {
+							String host = (new URI(url)).getHost();
+							long rtt = ping(host, 2500);
+							list.put(rtt, url);
+							log.trace("LDAP Host Ping {}: {}ms", host, rtt);
+						} catch (Exception ex) {
+							log.error("Skipping url {}: {}", url, ex.toString());
+						}
+					}
+				});
 			}
+
+			ex.shutdown();
+			ex.awaitTermination(5, TimeUnit.SECONDS); // spend at most 5 seconds on this.
+
 			ArrayList<String> newURLs = new ArrayList<String>(list.size());
-			for (String u : list.values()) {
-				newURLs.add(u);
-			}
+			list.values().forEach(newURLs::add);
 			return newURLs.toArray(new String[0]);
+			
 		} catch (Exception ex) {
 			log.error(ex.toString(), ex);
 		}
 		return urls;
 	}
-	
+
 	private static long ping(String host, int timeoutMs) {
 		try {
 			long currentTime = System.currentTimeMillis();
-			boolean isPinged = InetAddress.getByName(host).isReachable(timeoutMs);
+			boolean success = InetAddress.getByName(host).isReachable(timeoutMs);
 
 			long approxRTT = System.currentTimeMillis() - currentTime;
-			if(isPinged) return approxRTT;
-			log.warn("LDAP Host not responding {}",host );
+			if (success)
+				return approxRTT;
+			log.warn("LDAP Host not responding {}", host);
 			return Integer.MAX_VALUE;
-		} catch(Exception e) {
-			log.error("LDAP Host error {} -- {}",host,e.toString());
+		} catch (Exception e) {
+			log.error("LDAP Host error {} -- {}", host, e.toString());
 			return Integer.MAX_VALUE;
 		}
 	}
