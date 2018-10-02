@@ -71,11 +71,10 @@ public class CantorActiveDirectoryConfiguration {
 			String[] autoDiscoveredURLs = nsLookup(ad_domain_fqdn);
 			if(autoDiscoveredURLs != null && autoDiscoveredURLs.length>0) {
 				urls = autoDiscoveredURLs;
+				// could do this timed/scheduled but too busy to restart all polled connections/templates now.
+				urls = sortLdapServerListByLatency(urls); 
 			}
 		}
-		
-		// could do this timed/scheduled but too busy to restart all polled connections/templates now.
-		urls = sortLdapServerListByLatency(urls); 
 		fullLdapURL = StringUtils.join(urls, ' ');
 		log.info("Using LDAP URL: {}", fullLdapURL);
 	}
