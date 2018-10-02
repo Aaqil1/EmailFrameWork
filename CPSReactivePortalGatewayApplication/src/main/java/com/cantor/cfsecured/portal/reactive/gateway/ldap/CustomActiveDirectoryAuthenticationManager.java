@@ -210,23 +210,26 @@ public class CustomActiveDirectoryAuthenticationManager extends AbstractLdapAuth
 			oFilter.or(new EqualsFilter("mail", username));
 			aFilter.and(oFilter);
 			
-			log.error("ldaptemplate {}", ldap);
-			log.error("filter {}",aFilter.encode());
+			final String originalName = username;
 			List<String> users = ldap.search("", aFilter.encode(), sc, new ContextMapper<String>() {
 				@Override
 				public String mapFromContext(Object ctx) throws NamingException {
 					DirContextAdapter context = (DirContextAdapter) ctx;
 					String newname = context.getStringAttribute("userPrincipalName");
-					log.info("Overriding userPrincipalName={}",newname);
+					log.info("Query Result - {} ==> {}", originalName, newname);
 					return newname;
 				}
 				
 			});
 
 			// only use result if there is 1 and only 1 match.
-			if (users != null && users.size() == 1) {
-				log.info("LDAP query {} returning {}", username, users.get(0));
-				username = users.get(0);
+			if (users != null) {
+				if( users.size() == 1) {
+					log.info("LDAP query {} returning {}", username, users.get(0));
+					username = users.get(0);
+				} else if( users.size() > 1) {
+					log.warn("LDAP query has multiple results. IGNORING!!!  {}",users.toString());
+				}
 			}
 			// END CUSTOMIZED
 			// ///////////////////////////////////////////////////////////////////////////////////////

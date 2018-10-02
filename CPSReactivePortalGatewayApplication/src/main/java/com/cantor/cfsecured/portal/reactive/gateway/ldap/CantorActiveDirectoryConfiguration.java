@@ -1,8 +1,13 @@
 package com.cantor.cfsecured.portal.reactive.gateway.ldap;
 
+import java.net.InetAddress;
+import java.net.URI;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.SortedMap;
+import java.util.TreeMap;
 
 import javax.annotation.PostConstruct;
 import javax.naming.Context;
@@ -21,7 +26,6 @@ import org.springframework.validation.annotation.Validated;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
-
 
 @ConfigurationProperties(prefix = "cpsportal.cantor-ad-config")
 @Configuration
@@ -69,6 +73,9 @@ public class CantorActiveDirectoryConfiguration {
 				urls = autoDiscoveredURLs;
 			}
 		}
+		
+		// could do this timed/scheduled but too busy to restart all polled connections/templates now.
+		urls = sortLdapServerListByLatency(urls); 
 		fullLdapURL = StringUtils.join(urls, ' ');
 		log.info("Using LDAP URL: {}", fullLdapURL);
 	}
@@ -110,4 +117,43 @@ public class CantorActiveDirectoryConfiguration {
 		}
 	}
 
+	private static String[] sortLdapServerListByLatency(String[] urls) {
+		try {
+			SortedMap<Long, String> list = new TreeMap<Long, String>(new Comparator<Long>() {
+				public int compare(Long o1, Long o2) {
+					return o1.compareTo(o2);
+				}
+			});
+			for (String url : urls) {
+				URI u = new URI(url);
+				String host = u.getHost();
+				long rtt = ping(host, 2500);
+				list.put(rtt, host);
+				log.debug("LDAP Host Ping {} - {}ms", host, rtt);
+			}
+			ArrayList<String> newURLs = new ArrayList<String>(list.size());
+			for (String u : list.values()) {
+				newURLs.add(u);
+			}
+			return newURLs.toArray(new String[0]);
+		} catch (Exception ex) {
+			log.error(ex.toString(), ex);
+		}
+		return urls;
+	}
+	
+	private static long ping(String host, int timeoutMs) {
+		try {
+			long currentTime = System.currentTimeMillis();
+			boolean isPinged = InetAddress.getByName(host).isReachable(timeoutMs);
+
+			long approxRTT = System.currentTimeMillis() - currentTime;
+			if(isPinged) return approxRTT;
+			log.warn("LDAP Host not responding {}",host );
+			return Integer.MAX_VALUE;
+		} catch(Exception e) {
+			log.error("LDAP Host error {} -- {}",host,e.toString());
+			return Integer.MAX_VALUE;
+		}
+	}
 }
