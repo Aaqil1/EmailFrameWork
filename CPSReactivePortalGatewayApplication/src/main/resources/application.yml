@@ -46,6 +46,18 @@ cpsportal:
     maximumPoolSize: 15
     minimumIdle: 2
     read-only: false
+  cantor-ad-config:
+    ldap-userid:  ser-cfsecured 
+    ldap-user-password: Cantor4me! 
+    ad-domain-fqdn: cad.local
+    use-global-catalog: true
+    basedn: 
+    #
+    #   force a specific set of URLs. To find more AD LDAP servers:
+    #   Run "nslookup" -> "set type=SRV" -> Search for "_ldap._tcp.cad.local"
+    #   always use port 3268. it's the global catalog for searches across AD forest.
+    #urls: ldap://tbpinfs0011.cad.local.:3268, ldap://tbpinfs0015.cad.local.:3268, ldap://nypinfs0012.cad.local.:3268, ldap://nyspinfg0012.cad.local.:3268
+    ##ad-domain-use-global-catalog: false
 
 server:
   compression:
@@ -81,15 +93,6 @@ spring:
         ssl:
           useInsecureTrustManager: true
 
-cantorADldap:
-  ad-domain-fqdn: cad.local
-  basedn: 
-  #
-  #   force a specific set of URLs. To find more AD LDAP servers:
-  #   Run "nslookup" -> "set type=SRV" -> Search for "_ldap._tcp.cad.local"
-  #   always use port 3268. it's the global catalog for searches across AD forest.
-  #urls: ldap://tbpinfs0011.cad.local.:3268, ldap://tbpinfs0015.cad.local.:3268, ldap://nypinfs0012.cad.local.:3268, ldap://nyspinfg0012.cad.local.:3268
-  ##ad-domain-use-global-catalog: false
 
 
 ############################################################################################

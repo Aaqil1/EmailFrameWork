@@ -17,7 +17,6 @@ import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.context.WebSessionServerSecurityContextRepository;
 import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatchers;
 
-import com.cantor.cfsecured.portal.reactive.gateway.ldap.CantorActiveDirectoryConfiguration;
 import com.cantor.cfsecured.portal.reactive.gateway.ldap.CustomActiveDirectoryAuthenticationManager;
 import com.cantor.cfsecured.portal.reactive.gateway.webfilter.AuthenticationHeadersWebFilter;
 
@@ -67,11 +66,11 @@ public class SecurityConfiguration {
 	// https://github.com/spring-projects/spring-security/issues/5565
 	// Reactive Spring Security does not use an AuthenticationProvider. You can create a Bean of type ReactiveAuthenticationManager instead.
 	@Bean
-	ReactiveAuthenticationManager authManager(CantorActiveDirectoryConfiguration cad) throws Exception {
+	ReactiveAuthenticationManager authManager(CustomActiveDirectoryAuthenticationManager adAm) throws Exception {
 		// executes authenticationManager.authenticate() on the Schedulers.elastic() scheduler
 		return new ReactiveAuthenticationManagerAdapter(
 			new ProviderManager( 
-				Collections.singletonList(new CustomActiveDirectoryAuthenticationManager(/*cpsUDS,*/ cad))
+				Collections.singletonList(adAm)
 			)
 		);
 	}

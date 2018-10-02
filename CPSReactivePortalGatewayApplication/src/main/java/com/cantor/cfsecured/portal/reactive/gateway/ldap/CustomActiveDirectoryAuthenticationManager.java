@@ -16,6 +16,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Hashtable;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -28,10 +29,18 @@ import javax.naming.directory.DirContext;
 import javax.naming.directory.SearchControls;
 import javax.naming.ldap.InitialLdapContext;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.IncorrectResultSizeDataAccessException;
+import org.springframework.ldap.core.ContextMapper;
+import org.springframework.ldap.core.DirContextAdapter;
 import org.springframework.ldap.core.DirContextOperations;
 import org.springframework.ldap.core.DistinguishedName;
+import org.springframework.ldap.core.LdapTemplate;
 import org.springframework.ldap.core.support.DefaultDirObjectFactory;
+import org.springframework.ldap.filter.AndFilter;
+import org.springframework.ldap.filter.EqualsFilter;
+import org.springframework.ldap.filter.OrFilter;
 import org.springframework.ldap.support.LdapUtils;
 import org.springframework.security.authentication.AccountExpiredException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -40,7 +49,6 @@ import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.ldap.SpringSecurityLdapTemplate;
@@ -121,25 +129,30 @@ public class CustomActiveDirectoryAuthenticationManager extends AbstractLdapAuth
 		ContextFactory contextFactory = new ContextFactory();
 
 		
+		// CUSTOMIZED
 		private CantorActiveDirectoryConfiguration cantorADConfig;
+		private LdapTemplate ldap;
 		private GrantedAuthority userRoleAuthority = new SimpleGrantedAuthority("ROLE_USER");
-		
-		public CustomActiveDirectoryAuthenticationManager(CantorActiveDirectoryConfiguration cantorADConfig) {
+		// CUSTOMIZED
+
+				
+		@Autowired
+		public CustomActiveDirectoryAuthenticationManager(CantorActiveDirectoryConfiguration cantorADConfig, @Qualifier("CADADLdapTemplate") LdapTemplate cLdap) {
 			// CUSTOMIZED
 			// This URLs from CantorActiveDirectoryConfiguration are most likely (if configured) to be global catalog
 			// ports, and the DN will be set to allow searches across the forest (multi-domain).
 			this.cantorADConfig = cantorADConfig;
+			this.ldap = cLdap;
 
-			//String domain = this.cantorADConfig.getADDomainName();
 			String domain = ""; // empty domain means createBindPrincipal() does nothing, which is what we need.
 			String url = this.cantorADConfig.getFullLdapURL();
-			String rootDn = this.cantorADConfig.getBaseDN();
+			String rootDn = this.cantorADConfig.getBase_dn();
 			
 			// custom mapper to create CPSPortalUser
 			this.userDetailsContextMapper = new CPSPortalUserDetailsContextMapper(CPSPortalUserDetailsContextMapper.AD_ATTR_NAME_SAM_ACCOUNT_NAME);
 			
 			// match on userPrincipalName and mail since its possible the persons used email address is not their userPrincipalName
-			this.searchFilter = "(&(objectClass=user)(|(userPrincipalName={0})(mail={0})))";
+			//this.searchFilter = "(&(objectClass=user)(|(userPrincipalName={0})(mail={0})))";
 			
 			// /////////////////////////////////////////////////////////////////////////////////////////////////
 			// ORIGINAL code in constructor ActiveDirectoryLdapAuthenticationProvider(String domain, String url,String rootDn)
@@ -180,10 +193,49 @@ public class CustomActiveDirectoryAuthenticationManager extends AbstractLdapAuth
 		protected DirContextOperations doAuthentication(
 				UsernamePasswordAuthenticationToken auth) {
 			String username = auth.getName();
+
+			// ///////////////////////////////////////////////////////////////////////////////////////
+			// ///////////////////////////////////////////////////////////////////////////////////////
+			// BEGIN
+			// CUSTOMIZED  **  CUSTOMIZED **  CUSTOMIZED  **  CUSTOMIZED **
+			// CUSTOMIZED  **  CUSTOMIZED **  CUSTOMIZED  **  CUSTOMIZED **   
+			log.debug("Looking up user profile for {}", username);
+			SearchControls sc = new SearchControls(SearchControls.SUBTREE_SCOPE, 1, 2000, null, false, false);
+
+			// this is because some users have multiple emails
+			AndFilter aFilter = new AndFilter();
+			aFilter.and(new EqualsFilter("objectClass","user"));
+			OrFilter oFilter = new OrFilter();
+			oFilter.or(new EqualsFilter("userPrincipalName", username));
+			oFilter.or(new EqualsFilter("mail", username));
+			aFilter.and(oFilter);
+			
+			log.error("ldaptemplate {}", ldap);
+			log.error("filter {}",aFilter.encode());
+			List<String> users = ldap.search("", aFilter.encode(), sc, new ContextMapper<String>() {
+				@Override
+				public String mapFromContext(Object ctx) throws NamingException {
+					DirContextAdapter context = (DirContextAdapter) ctx;
+					String newname = context.getStringAttribute("userPrincipalName");
+					log.info("Overriding userPrincipalName={}",newname);
+					return newname;
+				}
+				
+			});
+
+			// only use result if there is 1 and only 1 match.
+			if (users != null && users.size() == 1) {
+				log.info("LDAP query {} returning {}", username, users.get(0));
+				username = users.get(0);
+			}
+			// END CUSTOMIZED
+			// ///////////////////////////////////////////////////////////////////////////////////////
+			// ///////////////////////////////////////////////////////////////////////////////////////
+
 			String password = (String) auth.getCredentials();
 
 			DirContext ctx = bindAsUser(username, password);
-			log.debug("Successful AD bind for {}",username); // CUSTOMIZED 
+			log.debug("Successful AD bind for {}",username); // CUSTOMIZED LOG 
 
 			try {
 				return searchForUser(ctx, username);
@@ -474,57 +526,4 @@ public class CustomActiveDirectoryAuthenticationManager extends AbstractLdapAuth
 				return new InitialLdapContext(env, null);
 			}
 		}
-
-	
-	/*
-	 * ORIGINAL CODE BEFORE COPYING ActiveDirectoryLdapAuthenticationProvider
-	 * 
-    @Override
-    public Authentication authenticate(Authentication authentication) throws AuthenticationException {
-    	log.error(ClassUtils.getDescriptiveType(authentication));
-        String username = authentication.getName();  // EMAIL ADDRESS
-        String password = authentication.getCredentials().toString();
-        log.info("Authenticating: {}",username);
-
-        // lookup the user first in LDAP because the entered email address needs to be searched across
-        // multiple attributes
-        CPSPortalUser ud = (CPSPortalUser) this.uds.loadUserByUsername(username);
-        log.error("{}",ud);
-        log.error("{}",cantorADConfig);
-
-        // actually login with the proper userPrincipalName attribute value, as thats required by AS
-        boolean success = cantorADConfig.bindAsUser(ud.getUserPrincipalName(),password);
-        log.info("Authentication success: {}",success);
-        if(!success) {
-        	throw new BadCredentialsException("Bad Credentials for: "+username);
-        }
-        
-        if ( !ud.isEnabled() ) {
-        	throw new DisabledException(username);
-        }
-        
-        if( ! ud.isAccountNonExpired() ) {
-        	throw new AccountExpiredException(username);
-        }
-        
-        if( ! ud.isAccountNonLocked() ) {
-        	throw new LockedException(username);
-        }
-        
-        if ( ! ud.isCredentialsNonExpired() ) {
-        	throw new CredentialsExpiredException(username);
-        }
-        	
-        // TODO - Entitlements Integration goes here.
-        GrantedAuthority ga = new SimpleGrantedAuthority("ROLE_USER");
-        Collection<GrantedAuthority> authorities = Collections.singleton(ga);
-
-        return new UsernamePasswordAuthenticationToken(ud, password, Collections.unmodifiableCollection(authorities));
-    }
-
-	@Override
-	public boolean supports(Class<?> authentication) {
-		return UsernamePasswordAuthenticationToken.class.isAssignableFrom(authentication);
-	}*/
-
 }

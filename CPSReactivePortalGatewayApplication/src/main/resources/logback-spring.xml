@@ -3,8 +3,7 @@
 	<include
 		resource="org/springframework/boot/logging/logback/base.xml" />
 
-	<springProperty scope="context" name="logpath"
-		source="logging.path" defaultValue="logs" />
+	<springProperty scope="context" name="logpath" source="logging.path" defaultValue="logs" />
 
 	<appender name="accessLog"
 		class="ch.qos.logback.core.rolling.RollingFileAppender">
