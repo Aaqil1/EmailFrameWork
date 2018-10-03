@@ -21,8 +21,8 @@
                     <fa-icon icon="user"></fa-icon>
                   </span>
                 </div>
-                <input type="text" placeholder="E-Mail" class="form-control rounded-0" aria-label="email input" pattern="[a-zA-Z0-9.-_]{1,}@[a-zA-Z.-]{2,}[.]{1}[a-zA-Z]{2,}"
-                  name="email" required #email="ngModel" [(ngModel)]="defaultemail">
+                <input type="text" placeholder="E-Mail" class="form-control rounded-0" aria-label="email input" pattern="[a-zA-Z0-9.-_]{1,}@[a-zA-Z.-]{2,}[.]{1}[a-zA-Z]{2,}" 
+                id="username" name="email" required #email="ngModel" [(ngModel)]="defaultemail">
               </div>
               <span class="text-danger ml-4 pl-3" *ngIf="!email.value && email.touched">Please enter an E-Mail</span>
               <span class="text-danger ml-4 pl-3" *ngIf="email.value && !email.valid && email.dirty">Please enter a valid E-Mail</span>
@@ -34,7 +34,7 @@
                     <fa-icon icon="lock"></fa-icon>
                   </span>
                 </div>
-                <input type="password" #password="ngModel" class="form-control rounded-0" aria-label="password input" name="password" ngModel
+                <input type="password" #password="ngModel" class="form-control rounded-0" aria-label="password input" id="password" name="password" ngModel
                   required placeholder="Password">
               </div>
               <span class="text-danger ml-4 pl-3" *ngIf="!password.valid && password.touched">Please enter a password</span>

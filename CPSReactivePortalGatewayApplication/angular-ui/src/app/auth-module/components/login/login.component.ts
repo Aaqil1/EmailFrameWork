@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { NGXLogger } from 'ngx-logger';
 import { NgForm } from '../../../../../node_modules/@angular/forms';
 
@@ -6,7 +6,7 @@ import { TemplateRef } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BsModalRef } from 'ngx-bootstrap/modal/bs-modal-ref.service';
 import { AlertComponent } from 'ngx-bootstrap/alert/alert.component';
-
+import { HttpClient } from '@angular/common/http';
 
 
 @Component({
@@ -14,23 +14,33 @@ import { AlertComponent } from 'ngx-bootstrap/alert/alert.component';
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']
 })
-export class LoginComponent implements OnInit, AfterViewInit {
+export class LoginComponent implements OnInit {
 
-  modalRef: BsModalRef;  
-  @ViewChild('f') frm : NgForm;
+  modalRef: BsModalRef;
+  @ViewChild('f') frm: NgForm;
+  alerts: any[] = [];
+  defaultemail = '';
+  defaultremember = false;
 
-  constructor(private logger: NGXLogger, private modalService: BsModalService) { }
-  onSubmit(form : NgForm) {
-    console.log(form.value.rememberme);
-    if(form.value.rememberme){
+  constructor(private logger: NGXLogger, private modalService: BsModalService,
+  private http: HttpClient) { }
+
+  onSubmit(form: NgForm) {
+    this.http.post('./login',
+    {
+    username: form.value.email,
+    password: form.value.password
+    }
+  )
+    .subscribe();
+
+    if (form.value.rememberme) {
       localStorage.setItem('primeusername', form.value.email);
       localStorage.setItem('primerememberme', form.value.rememberme);
+    } else {
+      localStorage.removeItem('primeusername');
+      localStorage.removeItem('primerememberme');
     }
-    else{
-      localStorage.removeItem('primeusername');     
-      localStorage.removeItem('primerememberme');     
-    }
-   
   }
   openModal(template: TemplateRef<any>) {
     this.modalRef = this.modalService.show(template, {
@@ -38,38 +48,31 @@ export class LoginComponent implements OnInit, AfterViewInit {
     });
   }
 
-  
-  closeModal(user) {   
-    console.log(user)
-     //service call to update password
+  closeModal(user) {
+     // service call to update password
     this.modalRef.hide();
     this.showAlert();
   }
 
-  alerts: any[] = [];
-  showAlert(){
+  showAlert() {
  this.alerts.push({
       type: 'info',
       msg: `An Email has been sent to your mail id.`,
       timeout: 5000
-    }); 
+    });
 
 
   }
   onClosed(dismissedAlert: AlertComponent): void {
-    this.alerts = this.alerts.filter(alert => alert !== dismissedAlert);  
+    this.alerts = this.alerts.filter(alert => alert !== dismissedAlert);
   }
-  defaultemail="";
-  defaultremember = false
+
   ngOnInit() {
-    if(localStorage.getItem('primerememberme')){
+    if (localStorage.getItem('primerememberme')) {
       this.defaultemail = localStorage.getItem('primeusername');
-     this.defaultremember = true;  
+     this.defaultremember = true;
     }
   }
 
-  ngAfterViewInit(){
-   
-  }
 
 }

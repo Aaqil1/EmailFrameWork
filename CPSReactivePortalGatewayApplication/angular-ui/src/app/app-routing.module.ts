@@ -5,8 +5,8 @@ import { LoginComponent } from './auth-module/components/login/login.component';
 
 const routes: Routes = [
   // {path: '' , pathMatch: 'full',  redirectTo: 'login'},
-  {path: '' , component: LoginComponent},
-  {path: 'login' , component: LoginComponent},
+  {path: '' , redirectTo: 'login.html', pathMatch: 'prefix'},
+  {path: 'login.html' , component: LoginComponent},
   {path: 'welcome' , component: WelcomeComponent},
   {path: 'lazy', loadChildren: './lazy-module/lazy-module.module#LazyModuleModule' }
 ];
