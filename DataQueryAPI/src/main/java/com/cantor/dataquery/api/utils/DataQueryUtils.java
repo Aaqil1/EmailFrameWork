@@ -25,29 +25,29 @@ public class DataQueryUtils {
 
 	}
 
-	public static boolean validateParams(String viewName, List<String> parsmsFromUI) {
+	public static boolean validateParams(String viewName, List<String> paramsFromUI) {
 		boolean status = true;
 		if (viewName.equalsIgnoreCase(AppConstants.DW_CLIENT_SUB_ACCOUNT))
-			status = parsmsFromUI.contains(AppConstants.PARAM_CLIENT_FUND_NBR);
+			status = paramsFromUI.contains(AppConstants.PARAM_CLIENT_FUND_NBR);
 		else if (viewName.equalsIgnoreCase(AppConstants.DW_BROKER_MAPPING))
-			status = parsmsFromUI.contains(AppConstants.PARAM_FUND_ACCOUNT);
+			status = paramsFromUI.contains(AppConstants.PARAM_FUND_ACCOUNT);
 		else if (viewName.equalsIgnoreCase(AppConstants.P3_POSITION_QUERY))
-			status = parsmsFromUI.contains(AppConstants.PARAM_FIRM_NBR)
-					&& (parsmsFromUI.contains(AppConstants.PARAM_ACCOUNT_NBR)
-							|| parsmsFromUI.contains(AppConstants.PARAM_CUSIP_NUMBER));
+			status = paramsFromUI.contains(AppConstants.PARAM_FIRM_NBR)
+					&& (paramsFromUI.contains(AppConstants.PARAM_ACCOUNT_NBR)
+							|| paramsFromUI.contains(AppConstants.PARAM_CUSIP_NUMBER));
 		else if (viewName.equalsIgnoreCase(AppConstants.P3_CASH_JOURNALS_QUERY))
-			return parsmsFromUI.contains(AppConstants.PARAM_FIRM_NBR)
-					&& (parsmsFromUI.contains(AppConstants.PARAM_ENTRY_DATE_START)
-							&& parsmsFromUI.contains(AppConstants.PARAM_ENTRY_DATE_END))
-					&& parsmsFromUI.contains(AppConstants.PARAM_ACCOUNT_NBR);
+			return paramsFromUI.contains(AppConstants.PARAM_FIRM_NBR)
+					&& (paramsFromUI.contains(AppConstants.PARAM_ENTRY_DATE_START)
+							&& paramsFromUI.contains(AppConstants.PARAM_ENTRY_DATE_END))
+					&& paramsFromUI.contains(AppConstants.PARAM_ACCOUNT_NBR);
 		else if (viewName.equalsIgnoreCase(AppConstants.P3_TRADE_QUERY))
-			status = parsmsFromUI.contains(AppConstants.PARAM_FIRM_NBR)
-					&& ((parsmsFromUI.contains(AppConstants.PARAM_ENTRY_DATE_START)
-							&& parsmsFromUI.contains(AppConstants.PARAM_ENTRY_DATE_END))
-							|| (parsmsFromUI.contains(AppConstants.PARAM_TRADE_DATE_START)
-									&& parsmsFromUI.contains(AppConstants.PARAM_TRADE_DATE_END)))
-					&& (parsmsFromUI.contains(AppConstants.PARAM_ACCOUNT_NBR)
-							|| parsmsFromUI.contains(AppConstants.PARAM_CUSIP_NUMBER));
+			status = paramsFromUI.contains(AppConstants.PARAM_FIRM_NBR)
+					&& ((paramsFromUI.contains(AppConstants.PARAM_ENTRY_DATE_START)
+							&& paramsFromUI.contains(AppConstants.PARAM_ENTRY_DATE_END))
+							|| (paramsFromUI.contains(AppConstants.PARAM_TRADE_DATE_START)
+									&& paramsFromUI.contains(AppConstants.PARAM_TRADE_DATE_END)))
+					&& (paramsFromUI.contains(AppConstants.PARAM_ACCOUNT_NBR)
+							|| paramsFromUI.contains(AppConstants.PARAM_CUSIP_NUMBER));
 
 		return status;
 	}
