@@ -4,6 +4,8 @@ public class AppConstants {
 
 	public static final String APP_CONTEXT = "/api/grid";
 	public static final String INDEX_PAGE_TEXT = "Index Page for Data Query API!";
+	
+	// Cache Names
 	public static final String VIEW_PARAMS_MAP = "cacheViewParamsMap";
 
 	// View Names
@@ -13,6 +15,24 @@ public class AppConstants {
 	public static final String P3_CASH_JOURNALS_QUERY = "P3 Cash Journals";
 	public static final String P3_TRADE_QUERY = "P3 Trade Query";
 	public static final String T0_POSITIONS_IN_PRIME = "T-0 Positions in Prime";
+
+	// SQL Params
+	public static final String PARAM_CLIENT_FUND_NBR = "clientFundNbr";
+	public static final String PARAM_FUND_ACCOUNT = "fundAccount";
+	public static final String PARAM_FIRM_NBR = "firmNbr";
+	public static final String PARAM_ENTRY_DATE_START = "entryDateStart";
+	public static final String PARAM_ENTRY_DATE_END = "entryDateEnd";
+	public static final String PARAM_TRADE_DATE_START = "tradeDateStart";
+	public static final String PARAM_TRADE_DATE_END = "tradeDateEnd";
+	public static final String PARAM_ACCOUNT_NBR = "accountNbr";
+	public static final String PARAM_CUSIP_NUMBER = "cusipNumber";
+
+	// Validation Messgaes
+	public static final String DW_CLIENT_SUB_ACCOUNT_MSG = "clientFundNbr is mandatory field!";
+	public static final String DW_BROKER_MAPPING_MSG = "fundAccount is mandatory field!";
+	public static final String P3_POSITION_QUERY_MSG = "accountNbr/cusipNumber/both must be specified!";
+	public static final String P3_CASH_JOURNALS_QUERY_MSG = "Date range and accountNbr is required!";
+	public static final String P3_TRADE_QUERY_MSG = "One of the date ranges and accountNbr/cusipNumber/both must be specified!";
 
 	// Portal SQLs
 	public static final String AllViewsSQL = "SELECT VIEW_ID,VIEW_NAME,UNDERLYING_SQL,CREATED_ON,CREATED_BY FROM VIEW";
@@ -30,14 +50,7 @@ public class AppConstants {
 	public static final String P3_TRADE_SQL5 = "DROP TABLE #tmpY";
 
 	public static final int JDBC_TEMPLATE_MAX_ROWS = 75000;
-	public static final int JDBC_TEMPLATE_QUERY_TIMEOUT = 60; //1minute
-
-	// SQL Params
-	public static final String PARAM_FIRM_NBR = "firmNbr";
-	public static final String PARAM_TRADE_DATE_START = "tradeDateStart";
-	public static final String PARAM_TRADE_DATE_END = "tradeDateEnd";
-	public static final String PARAM_ENTRY_DATE_START = "entryDateStart";
-	public static final String PARAM_ENTRY_DATE_END = "entryDateEnd";
+	public static final int JDBC_TEMPLATE_QUERY_TIMEOUT = 60; // 1minute
 
 	// Login and Request Headers from Proxy.
 	public static final String Header_RequestId = "X-cpsportal-req-id";

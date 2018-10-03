@@ -6,19 +6,21 @@ import java.util.Map;
 import com.cantor.dataquery.api.dao.domain.Params;
 import com.cantor.dataquery.api.dao.domain.UserPreference;
 import com.cantor.dataquery.api.dao.domain.View;
+import com.cantor.dataquery.api.exception.PortalDataException;
 
 public interface PortalDAO {
 
-	public List<View> getAllViewsList();
+	public List<View> getAllViewsList() throws PortalDataException;
 
-	public View getViewsObject(String viewName);
+	public View getViewsObject(String viewName) throws PortalDataException;
 
-	public List<Params> getAllParamsList();
+	public List<Params> getAllParamsList() throws PortalDataException;
 
-	public List<Params> getParamsList(String viewName);
+	public List<Params> getParamsList(String viewName) throws PortalDataException;
 
-	public List<UserPreference> getUserPreferences(String userId);
+	public List<UserPreference> getUserPreferences(String userId) throws PortalDataException;
 
-	public void saveUserPreferences(String userId, int viewId, Map<String, Object> paramsMap);
+	public void saveUserPreferences(String userId, int viewId, Map<String, Object> paramsMap)
+			throws PortalDataException;
 
 }

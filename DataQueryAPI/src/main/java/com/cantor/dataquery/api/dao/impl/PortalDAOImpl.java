@@ -2,12 +2,14 @@ package com.cantor.dataquery.api.dao.impl;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -17,6 +19,7 @@ import com.cantor.dataquery.api.dao.PortalDAO;
 import com.cantor.dataquery.api.dao.domain.Params;
 import com.cantor.dataquery.api.dao.domain.UserPreference;
 import com.cantor.dataquery.api.dao.domain.View;
+import com.cantor.dataquery.api.exception.PortalDataException;
 import com.cantor.dataquery.api.utils.DataQueryUtils;
 
 import lombok.extern.slf4j.Slf4j;
@@ -30,157 +33,239 @@ public class PortalDAOImpl implements PortalDAO {
 	protected JdbcTemplate jdbcTemplatePortal;
 
 	@Override
-	public List<View> getAllViewsList() {
-		log.debug("getAllViewsList() Get Views Table Info -DAO Call!");
-		List<View> viewList = jdbcTemplatePortal.query(AppConstants.AllViewsSQL, new RowMapper<View>() {
+	public List<View> getAllViewsList() throws PortalDataException {
+		List<View> viewList = new ArrayList<View>();
+		log.info("Get View Table Info -DAO Call!");
+		try {
+			viewList = jdbcTemplatePortal.query(AppConstants.AllViewsSQL, new RowMapper<View>() {
 
-			@Override
-			public View mapRow(ResultSet rs, int rowNum) throws SQLException {
-				View view = new View();
-				view.setViewId(rs.getInt("VIEW_ID"));
-				view.setViewName(rs.getString("VIEW_NAME"));
-				view.setUnderlyingSQL(rs.getString("UNDERLYING_SQL"));
-				view.setCreatedOn(rs.getTimestamp("CREATED_ON"));
-				view.setCreatedBy(rs.getString("CREATED_BY"));
-				return view;
-			}
+				@Override
+				public View mapRow(ResultSet rs, int rowNum) throws SQLException {
+					View view = new View();
+					view.setViewId(rs.getInt("VIEW_ID"));
+					view.setViewName(rs.getString("VIEW_NAME"));
+					view.setUnderlyingSQL(rs.getString("UNDERLYING_SQL"));
+					view.setCreatedOn(rs.getTimestamp("CREATED_ON"));
+					view.setCreatedBy(rs.getString("CREATED_BY"));
+					return view;
+				}
 
-		});
-		log.debug("getAllViewsList() Successfully completed Get Views Table Info -DAO Call!");
+			});
+			log.info("Successfully completed Get Views Table Info -DAO Call!");
+
+		} catch (DataAccessException daEx) {
+			log.error("DataAccessException occurred while fetching View Table Info ! " + daEx.getMessage());
+			throw new PortalDataException("DataAccessException occurred while fetching View Table Info !", daEx);
+
+		} catch (Exception ex) {
+			log.error("Exception occurred while fetching Views Table Info ! " + ex.getMessage());
+			throw new PortalDataException("Exception occurred while fetching Views Table Info !", ex);
+
+		}
 
 		return viewList;
 
 	}
 
 	@Override
-	public View getViewsObject(String viewName) {
+	public View getViewsObject(String viewName) throws PortalDataException {
+		View view = new View();
 		Map<String, Object> paramsMap = new HashMap<String, Object>();
 		paramsMap.put("viewName", viewName);
-		String queryToExecute = DataQueryUtils.replaceParamsInSQL(AppConstants.ViewsSQL, paramsMap);
-		log.debug("getViewsObject() Get Views Object for the View : {} -DAO Call!", viewName);
-		View views = jdbcTemplatePortal.queryForObject(queryToExecute, new RowMapper<View>() {
+		try {
+			String queryToExecute = DataQueryUtils.replaceParamsInSQL(AppConstants.ViewsSQL, paramsMap);
+			log.info("Get View Object for the View : {} -DAO Call!", viewName);
 
-			@Override
-			public View mapRow(ResultSet rs, int rowNum) throws SQLException {
-				View view = new View();
-				view.setViewId(rs.getInt("VIEW_ID"));
-				view.setViewName(rs.getString("VIEW_NAME"));
-				view.setUnderlyingSQL(rs.getString("UNDERLYING_SQL"));
-				view.setCreatedOn(rs.getTimestamp("CREATED_ON"));
-				view.setCreatedBy(rs.getString("CREATED_BY"));
-				return view;
-			}
+			view = jdbcTemplatePortal.queryForObject(queryToExecute, new RowMapper<View>() {
 
-		});
-		log.debug("getViewsObject() Successfully completed Get Views Object for the View : {} -DAO Call!", viewName);
+				@Override
+				public View mapRow(ResultSet rs, int rowNum) throws SQLException {
+					View view = new View();
+					view.setViewId(rs.getInt("VIEW_ID"));
+					view.setViewName(rs.getString("VIEW_NAME"));
+					view.setUnderlyingSQL(rs.getString("UNDERLYING_SQL"));
+					view.setCreatedOn(rs.getTimestamp("CREATED_ON"));
+					view.setCreatedBy(rs.getString("CREATED_BY"));
+					return view;
+				}
 
-		return views;
+			});
+			log.info("Successfully completed Get View Object for the View : {} -DAO Call!", viewName);
+		} catch (DataAccessException daEx) {
+			log.error(
+					"DataAccessException occurred while fetching View Object for the View : {} ! " + daEx.getMessage(),
+					viewName);
+			throw new PortalDataException(
+					"DataAccessException occurred while fetching View Object for the View : " + viewName + " !", daEx);
+
+		} catch (Exception ex) {
+			log.error("Exception occurred while fetching View Object for the View : {} ! " + ex.getMessage(), viewName);
+			throw new PortalDataException(
+					"Exception occurred while fetching View Object for the View : " + viewName + " !", ex);
+
+		}
+
+		return view;
 
 	}
 
 	@Override
-	public List<Params> getAllParamsList() {
-		log.debug("getAllParamsList() Get Params Table Info -DAO Call!");
-		List<Params> paramsList = jdbcTemplatePortal.query(AppConstants.AllParamsSQL, new RowMapper<Params>() {
+	public List<Params> getAllParamsList() throws PortalDataException {
+		List<Params> paramsList = new ArrayList<Params>();
+		log.info("Get Params Table Info -DAO Call!");
 
-			@Override
-			public Params mapRow(ResultSet rs, int rowNum) throws SQLException {
-				Params params = new Params();
-				params.setViewId(rs.getInt("VIEW_ID"));
-				params.setParamLabel(rs.getString("PARAM_LABEL"));
-				params.setParamName(rs.getString("PARAM_NAME"));
-				params.setParamType(rs.getString("PARAM_TYPE"));
-				params.setIsMandatory(rs.getString("IS_MANDATORY"));
-				params.setDefaultValueSQL(rs.getString("DEFAULT_VALUE_SQL"));
-				params.setValueLookUpSQL(rs.getString("VALUE_LOOKUP_SQL"));
-				params.setUnderlyingSQLFilter(rs.getString("UNDERLYING_SQL_FILTER"));
-				params.setCreatedOn(rs.getTimestamp("CREATED_ON"));
-				params.setCreatedBy(rs.getString("CREATED_BY"));
-				return params;
-			}
+		try {
+			paramsList = jdbcTemplatePortal.query(AppConstants.AllParamsSQL, new RowMapper<Params>() {
 
-		});
-		log.debug("getAllParamsList() Successfully completed Get Params Table Info -DAO Call!");
+				@Override
+				public Params mapRow(ResultSet rs, int rowNum) throws SQLException {
+					Params params = new Params();
+					params.setViewId(rs.getInt("VIEW_ID"));
+					params.setParamLabel(rs.getString("PARAM_LABEL"));
+					params.setParamName(rs.getString("PARAM_NAME"));
+					params.setParamType(rs.getString("PARAM_TYPE"));
+					params.setIsMandatory(rs.getString("IS_MANDATORY"));
+					params.setDefaultValueSQL(rs.getString("DEFAULT_VALUE_SQL"));
+					params.setValueLookUpSQL(rs.getString("VALUE_LOOKUP_SQL"));
+					params.setUnderlyingSQLFilter(rs.getString("UNDERLYING_SQL_FILTER"));
+					params.setCreatedOn(rs.getTimestamp("CREATED_ON"));
+					params.setCreatedBy(rs.getString("CREATED_BY"));
+					return params;
+				}
 
+			});
+			log.info("Successfully completed Get Params Table Info -DAO Call!");
+		} catch (DataAccessException daEx) {
+			log.error("DataAccessException occurred while fetching Params Table Info ! " + daEx.getMessage());
+			throw new PortalDataException("DataAccessException occurred while fetching Params Table Info !", daEx);
+
+		} catch (Exception ex) {
+			log.error("Exception occurred while fetching Params Table Info ! " + ex.getMessage());
+			throw new PortalDataException("Exception occurred while fetching Params Table Info !", ex);
+
+		}
 		return paramsList;
 
 	}
 
 	@Override
-	public List<Params> getParamsList(String viewName) {
+	public List<Params> getParamsList(String viewName) throws PortalDataException {
+		List<Params> paramsList = new ArrayList<Params>();
 		Map<String, Object> paramsMap = new HashMap<String, Object>();
 		paramsMap.put("viewName", viewName);
-		String queryToExecute = DataQueryUtils.replaceParamsInSQL(AppConstants.ParamsSQL, paramsMap);
-		log.debug("getParamsList() Get Params List for the View : {} -DAO Call!", viewName);
-		List<Params> paramsList = jdbcTemplatePortal.query(queryToExecute, new RowMapper<Params>() {
+		try {
+			String queryToExecute = DataQueryUtils.replaceParamsInSQL(AppConstants.ParamsSQL, paramsMap);
+			log.info("Get Params List for the View : {} -DAO Call!", viewName);
 
-			@Override
-			public Params mapRow(ResultSet rs, int rowNum) throws SQLException {
-				Params params = new Params();
-				params.setViewId(rs.getInt("VIEW_ID"));
-				params.setParamLabel(rs.getString("PARAM_LABEL"));
-				params.setParamName(rs.getString("PARAM_NAME"));
-				params.setParamType(rs.getString("PARAM_TYPE"));
-				params.setIsMandatory(rs.getString("IS_MANDATORY"));
-				params.setDefaultValueSQL(rs.getString("DEFAULT_VALUE_SQL"));
-				params.setValueLookUpSQL(rs.getString("VALUE_LOOKUP_SQL"));
-				params.setUnderlyingSQLFilter(rs.getString("UNDERLYING_SQL_FILTER"));
-				params.setCreatedOn(rs.getTimestamp("CREATED_ON"));
-				params.setCreatedBy(rs.getString("CREATED_BY"));
-				return params;
-			}
+			paramsList = jdbcTemplatePortal.query(queryToExecute, new RowMapper<Params>() {
 
-		});
-		log.debug("getParamsList() Successfully completed Get Params List for the View : {} -DAO Call!", viewName);
+				@Override
+				public Params mapRow(ResultSet rs, int rowNum) throws SQLException {
+					Params params = new Params();
+					params.setViewId(rs.getInt("VIEW_ID"));
+					params.setParamLabel(rs.getString("PARAM_LABEL"));
+					params.setParamName(rs.getString("PARAM_NAME"));
+					params.setParamType(rs.getString("PARAM_TYPE"));
+					params.setIsMandatory(rs.getString("IS_MANDATORY"));
+					params.setDefaultValueSQL(rs.getString("DEFAULT_VALUE_SQL"));
+					params.setValueLookUpSQL(rs.getString("VALUE_LOOKUP_SQL"));
+					params.setUnderlyingSQLFilter(rs.getString("UNDERLYING_SQL_FILTER"));
+					params.setCreatedOn(rs.getTimestamp("CREATED_ON"));
+					params.setCreatedBy(rs.getString("CREATED_BY"));
+					return params;
+				}
+
+			});
+			log.info("Successfully completed Get Params List for the View : {} -DAO Call!", viewName);
+		} catch (DataAccessException daEx) {
+			log.error(
+					"DataAccessException occurred while fetching Params List for the View : {} ! " + daEx.getMessage(),
+					viewName);
+			throw new PortalDataException(
+					"DataAccessException occurred while fetching Params List for the View : " + viewName + " !", daEx);
+
+		} catch (Exception ex) {
+			log.error("Exception occurred while fetching Params List for the View : {} ! " + ex.getMessage(), viewName);
+			throw new PortalDataException(
+					"Exception occurred while fetching Params List for the View : " + viewName + " !", ex);
+
+		}
 		return paramsList;
 
 	}
 
 	@Override
-	public List<UserPreference> getUserPreferences(String userId) {
+	public List<UserPreference> getUserPreferences(String userId) throws PortalDataException {
+		List<UserPreference> userPreferencesList = new ArrayList<UserPreference>();
 		Map<String, Object> paramsMap = new HashMap<String, Object>();
 		paramsMap.put("userId", userId);
-		String queryToExecute = DataQueryUtils.replaceParamsInSQL(AppConstants.UserPreferencesSQL, paramsMap);
-		log.debug("getUserPreferences() Get User Preferences for the userId : {} -DAO Call!", userId);
-		List<UserPreference> userPreferencesList = jdbcTemplatePortal.query(queryToExecute,
-				new RowMapper<UserPreference>() {
+		try {
+			String queryToExecute = DataQueryUtils.replaceParamsInSQL(AppConstants.UserPreferencesSQL, paramsMap);
+			log.info("Get User Preferences for the userId : {} -DAO Call!", userId);
+			userPreferencesList = jdbcTemplatePortal.query(queryToExecute, new RowMapper<UserPreference>() {
 
-					@Override
-					public UserPreference mapRow(ResultSet rs, int rowNum) throws SQLException {
-						UserPreference userPreference = new UserPreference();
-						userPreference.setViewName(rs.getString("VIEW_NAME"));
-						userPreference.setParamName(rs.getString("PARAM_NAME"));
-						userPreference.setParamValue(rs.getString("PARAM_VALUE"));
-						return userPreference;
-					}
+				@Override
+				public UserPreference mapRow(ResultSet rs, int rowNum) throws SQLException {
+					UserPreference userPreference = new UserPreference();
+					userPreference.setViewName(rs.getString("VIEW_NAME"));
+					userPreference.setParamName(rs.getString("PARAM_NAME"));
+					userPreference.setParamValue(rs.getString("PARAM_VALUE"));
+					return userPreference;
+				}
 
-				});
-		log.debug("getUserPreferences() Successfully Fetched User Preferences for the userId : {} -DAO Call!", userId);
+			});
+			log.info("Successfully Fetched User Preferences for the userId : {} -DAO Call!", userId);
+		} catch (DataAccessException daEx) {
+			log.error("DataAccessException occurred while fetching User Preferences for the userId : {} ! "
+					+ daEx.getMessage(), userId);
+			throw new PortalDataException(
+					"DataAccessException occurred while fetching User Preferences for the userId : " + userId + " !",
+					daEx);
+
+		} catch (Exception ex) {
+			log.error("Exception occurred while fetching User Preferences for the userId : {} ! " + ex.getMessage(),
+					userId);
+			throw new PortalDataException(
+					"Exception occurred while fetching User Preferences for the userId : " + userId + " !", ex);
+
+		}
 
 		return userPreferencesList;
 
 	}
 
 	@Override
-	public void saveUserPreferences(String userId, int viewId, Map<String, Object> paramsMap) {
-		log.debug("saveUserPreferences() Updating userpreferences for userId : {} and viewId : {} -DAO Call!", userId,
-				viewId);
-		int noOfRows = 0;
-		for (String key : paramsMap.keySet()) {
+	public void saveUserPreferences(String userId, int viewId, Map<String, Object> paramsMap)
+			throws PortalDataException {
+		log.info("Saving userpreferences for userId : {} and viewId : {} -DAO Call!", userId, viewId);
+		try {
+			for (String key : paramsMap.keySet()) {
 
-			Map<String, Object> userPfParamsMap = new HashMap<String, Object>();
-			userPfParamsMap.put("userId", userId);
-			userPfParamsMap.put("viewId", viewId);
-			userPfParamsMap.put("paramName", key);
-			userPfParamsMap.put("paramValue", paramsMap.get(key));
-			String queryToExecute = DataQueryUtils.replaceParamsInSQL(AppConstants.UserPreferencesMergeSQL, userPfParamsMap);
-			log.debug("saveUserPreferences() Executing SQL : {} -DAO Call!", queryToExecute);
-			noOfRows = jdbcTemplatePortal.update(queryToExecute);
+				Map<String, Object> userPfParamsMap = new HashMap<String, Object>();
+				userPfParamsMap.put("userId", userId);
+				userPfParamsMap.put("viewId", viewId);
+				userPfParamsMap.put("paramName", key);
+				userPfParamsMap.put("paramValue", paramsMap.get(key));
+				String queryToExecute = DataQueryUtils.replaceParamsInSQL(AppConstants.UserPreferencesMergeSQL,
+						userPfParamsMap);
+				log.info("Executing SQL : {} -DAO Call!", queryToExecute);
+				jdbcTemplatePortal.update(queryToExecute);
 
+			}
+			log.info("Successfully saved userpreferences for userId : {} and viewId : {} -DAO Call!", userId, viewId);
+		} catch (DataAccessException daEx) {
+			log.error("DataAccessException occurred while saving User Preferences for the userId : {} ! "
+					+ daEx.getMessage(), userId);
+			throw new PortalDataException(
+					"DataAccessException occurred while saving User Preferences for the userId : " + userId + " !",
+					daEx);
+
+		} catch (Exception ex) {
+			log.error("Exception occurred while saving User Preferences for the userId : {} ! " + ex.getMessage(),
+					userId);
+			throw new PortalDataException(
+					"Exception occurred while saving User Preferences for the userId : " + userId + " !", ex);
 		}
-		log.debug(
-				"saveUserPreferences() Successfully updated {} rows in userpreferences for userId : {} and viewId : {} -DAO Call!",
-				noOfRows, userId, viewId);
 	}
 
 }

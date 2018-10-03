@@ -72,7 +72,7 @@ public class P3TradeRSExtractor implements ResultSetExtractor<Map<String, Object
 		}
 		mp.put("columnDefs", metadataList);
 		mp.put("rowData", p3TradeList);
-		log.debug("extractData() Size of the resultSet is {} -DAO Call!", p3TradeList.size());
+		log.info("extractData() Size of the resultSet is {} -DAO Call!", p3TradeList.size());
 		return mp;
 
 	}
