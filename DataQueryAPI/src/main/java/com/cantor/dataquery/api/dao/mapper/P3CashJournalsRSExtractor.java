@@ -16,6 +16,9 @@ import org.springframework.jdbc.core.ResultSetExtractor;
 import com.cantor.dataquery.api.dao.domain.P3CashJournals;
 import com.cantor.dataquery.api.vo.SQLMetaData;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class P3CashJournalsRSExtractor implements ResultSetExtractor<Map<String, Object>> {
 
 	@Override
@@ -66,7 +69,7 @@ public class P3CashJournalsRSExtractor implements ResultSetExtractor<Map<String,
 		}
 		mp.put("columnDefs", metadataList);
 		mp.put("rowData", p3CashJournalsList);
-
+		log.debug("extractData() Size of the resultSet is {} -DAO Call!", p3CashJournalsList.size());
 		return mp;
 
 	}

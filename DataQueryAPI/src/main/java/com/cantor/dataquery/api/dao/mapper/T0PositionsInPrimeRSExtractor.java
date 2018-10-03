@@ -16,6 +16,9 @@ import org.springframework.jdbc.core.ResultSetExtractor;
 import com.cantor.dataquery.api.dao.domain.T0PositionsInPrime;
 import com.cantor.dataquery.api.vo.SQLMetaData;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class T0PositionsInPrimeRSExtractor implements ResultSetExtractor<Map<String, Object>> {
 
 	@Override
@@ -50,7 +53,7 @@ public class T0PositionsInPrimeRSExtractor implements ResultSetExtractor<Map<Str
 		}
 		mp.put("columnDefs", metadataList);
 		mp.put("rowData", t0PositionsInPrimeList);
-
+		log.debug("extractData() Size of the resultSet is {} -DAO Call!", t0PositionsInPrimeList.size());
 		return mp;
 	}
 

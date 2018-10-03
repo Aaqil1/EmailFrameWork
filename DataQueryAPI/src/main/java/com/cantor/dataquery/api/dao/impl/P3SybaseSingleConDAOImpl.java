@@ -44,6 +44,8 @@ public class P3SybaseSingleConDAOImpl implements P3SybaseSingleConDAO {
 		try {
 			log.debug("getP3Trade() -DAO Call!");
 			JdbcTemplate jdbcTemplateP3SybaseSC = new JdbcTemplate(scds);
+			jdbcTemplateP3SybaseSC.setMaxRows(AppConstants.JDBC_TEMPLATE_MAX_ROWS);
+			jdbcTemplateP3SybaseSC.setQueryTimeout(AppConstants.JDBC_TEMPLATE_QUERY_TIMEOUT);
 
 			String underlyingSQL = viewObject.getUnderlyingSQL();
 			String processSQL1 = AppConstants.P3_TRADE_SQL1;

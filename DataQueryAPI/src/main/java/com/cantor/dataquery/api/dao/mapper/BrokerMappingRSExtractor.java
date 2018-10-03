@@ -16,6 +16,9 @@ import org.springframework.jdbc.core.ResultSetExtractor;
 import com.cantor.dataquery.api.dao.domain.BrokerMapping;
 import com.cantor.dataquery.api.vo.SQLMetaData;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class BrokerMappingRSExtractor implements ResultSetExtractor<Map<String, Object>> {
 
 	@Override
@@ -55,7 +58,7 @@ public class BrokerMappingRSExtractor implements ResultSetExtractor<Map<String, 
 		}
 		mp.put("columnDefs", metadataList);
 		mp.put("rowData", brokerMappingList);
-
+		log.debug("extractData() Size of the resultSet is {} -DAO Call!", brokerMappingList.size());
 		return mp;
 	}
 

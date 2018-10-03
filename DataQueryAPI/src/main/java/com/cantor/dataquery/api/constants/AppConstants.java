@@ -29,7 +29,7 @@ public class AppConstants {
 	public static final String P3_TRADE_SQL4 = "DROP TABLE #tmpN";
 	public static final String P3_TRADE_SQL5 = "DROP TABLE #tmpY";
 
-	public static final int JDBC_TEMPLATE_MAX_ROWS = 50000;
+	public static final int JDBC_TEMPLATE_MAX_ROWS = 75000;
 	public static final int JDBC_TEMPLATE_QUERY_TIMEOUT = 60; //1minute
 
 	// SQL Params
