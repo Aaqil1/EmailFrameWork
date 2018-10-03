@@ -11,21 +11,26 @@ buildscript {
 
 plugins {
     id "net.ltgt.apt" version "0.17"
+    id "com.gorylenko.gradle-git-properties" version "1.5.1"
 }
 
-apply plugin: 'java'
-apply plugin: 'maven'
-apply plugin: 'eclipse'
-apply plugin: 'org.springframework.boot'
-apply plugin: 'io.spring.dependency-management'
+apply plugin: "java"
+apply plugin: "maven"
+apply plugin: "eclipse"
+apply plugin: "org.springframework.boot"
+apply plugin: "io.spring.dependency-management"
 apply plugin: "com.moowork.node"
 
 group = 'com.cantor.cfsecured.portal.reactive.gateway'
-version = '1.0.0-SNAPSHOT'
+version = '1.0.0-RELEASE'
 sourceCompatibility = 1.8
 
 repositories {
 	mavenCentral()
+}
+
+springBoot {
+	buildInfo()
 }
 
 dependencies {
@@ -65,7 +70,7 @@ dependencies {
 		
 	// misc
 	compile("org.apache.commons:commons-lang3:${commonsLang3Version}")
-	compile("com.google.guava:guava:${googleGuavaVersion}")
+
 	
 	compileOnly("org.springframework.boot:spring-boot-configuration-processor")
 	testCompile("org.springframework.boot:spring-boot-starter-test")
@@ -95,21 +100,26 @@ task buildClient(type: NpmTask, dependsOn: 'npmInstall') {
 
 
 task deleteStatic(type: Delete) {
-    delete (fileTree("${projectDir}/src/main/resources/static-web") {
-        include "inline.*.js"
-        include "main.*.js"
-        include "polyfills.*.js"
+    delete (fileTree("${projectDir}/src/main/resources/static-web/portal-core/auth/local/") {
+        include "inline*.js*"
+        include "main*.js*"
+        include "polyfills*.js*"
         include "styles.*.css"
+        include "vendor*.js*"
+		include "styles*.js*"
+		include "runtime*.js*"
+		include "lazy-module*.js*"
         include "index.html"
         include "favicon.ico"
         include "3rdpartylicenses.txt"
+        include "fontawesome*"
     })
 }
 
 task copyClientDist(type: Copy, dependsOn: [ 'buildClient',
                                              'deleteStatic']) {
     from "${projectDir}/angular-ui/dist"
-    into "${projectDir}/src/main/resources/static-web"
+    into "${projectDir}/src/main/resources/static-web/portal-core/auth/local/"
 }
 
 //Copy the Angular Compiled files into resources

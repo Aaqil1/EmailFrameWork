@@ -50,8 +50,9 @@ public class SecurityConfiguration {
 	  		.requestCache()
 	  			.and()
   		    .formLogin()
-	  			.loginPage("/portal-core/auth/local/login.html")
-	  			.requiresAuthenticationMatcher(ServerWebExchangeMatchers.pathMatchers(HttpMethod.POST, "/portal-core/auth/login"))
+	  			//.loginPage("/portal-core/auth/local/login.html")
+  				.loginPage("/portal-core/auth/local/index.html")
+	  			.requiresAuthenticationMatcher(ServerWebExchangeMatchers.pathMatchers(HttpMethod.POST, "/portal-core/auth/local/login"))
 	  			.securityContextRepository(new WebSessionServerSecurityContextRepository())
 	  			.and()
 	  		.logout()
@@ -74,7 +75,4 @@ public class SecurityConfiguration {
 			)
 		);
 	}
-    
-
-	
 }

@@ -6,7 +6,7 @@ import { TemplateRef } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BsModalRef } from 'ngx-bootstrap/modal/bs-modal-ref.service';
 import { AlertComponent } from 'ngx-bootstrap/alert/alert.component';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 
 @Component({
@@ -26,13 +26,17 @@ export class LoginComponent implements OnInit {
   private http: HttpClient) { }
 
   onSubmit(form: NgForm) {
-    this.http.post('./login',
-    {
-    username: form.value.email,
-    password: form.value.password
-    }
-  )
-    .subscribe();
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type':  'application/x-www-form-urlencoded'
+      })};
+
+	let body = new URLSearchParams();
+	body.set('username', form.value.email);
+	body.set('password', form.value.password);
+
+    this.http.post('./login',body.toString() , httpOptions)
+      .subscribe();
 
     if (form.value.rememberme) {
       localStorage.setItem('primeusername', form.value.email);
