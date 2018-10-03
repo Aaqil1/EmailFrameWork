@@ -43,6 +43,9 @@ dependencies {
     testCompile("org.springframework.boot:spring-boot-starter-test")
     // end::tests[]
     
+    // FlywayDB
+    compile("org.flywaydb:flyway-core")
+    
     // Other dependencies		
 	compile("org.projectlombok:lombok:${lombokVersion}") 
 	compile("org.springframework:spring-context-support:${springVersion}") 

@@ -58,7 +58,7 @@ public class SubAccountRSExtractor implements ResultSetExtractor<Map<String, Obj
 		}
 		mp.put("columnDefs", metadataList);
 		mp.put("rowData", subAccountList);
-		log.info("extractData() Size of the resultSet is {} -DAO Call!", subAccountList.size());
+		log.info("Size of the resultSet is {} -DAO Call!", subAccountList.size());
 		return mp;
 	}
 

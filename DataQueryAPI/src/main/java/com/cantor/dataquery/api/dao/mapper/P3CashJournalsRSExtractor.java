@@ -69,7 +69,7 @@ public class P3CashJournalsRSExtractor implements ResultSetExtractor<Map<String,
 		}
 		mp.put("columnDefs", metadataList);
 		mp.put("rowData", p3CashJournalsList);
-		log.info("extractData() Size of the resultSet is {} -DAO Call!", p3CashJournalsList.size());
+		log.info("Size of the resultSet is {} -DAO Call!", p3CashJournalsList.size());
 		return mp;
 
 	}

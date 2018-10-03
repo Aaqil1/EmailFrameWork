@@ -55,7 +55,7 @@ public class P3PositionRSExtractor implements ResultSetExtractor<Map<String, Obj
 		}
 		mp.put("columnDefs", metadataList);
 		mp.put("rowData", p3PositionList);
-		log.info("extractData() Size of the resultSet is {} -DAO Call!", p3PositionList.size());
+		log.info("Size of the resultSet is {} -DAO Call!", p3PositionList.size());
 		return mp;
 	}
 
