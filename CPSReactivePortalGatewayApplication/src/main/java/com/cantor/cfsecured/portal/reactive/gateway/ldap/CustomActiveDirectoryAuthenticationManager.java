@@ -151,9 +151,6 @@ public class CustomActiveDirectoryAuthenticationManager extends AbstractLdapAuth
 			// custom mapper to create CPSPortalUser
 			this.userDetailsContextMapper = new CPSPortalUserDetailsContextMapper(CPSPortalUserDetailsContextMapper.AD_ATTR_NAME_SAM_ACCOUNT_NAME);
 			
-			// match on userPrincipalName and mail since its possible the persons used email address is not their userPrincipalName
-			//this.searchFilter = "(&(objectClass=user)(|(userPrincipalName={0})(mail={0})))";
-			
 			// /////////////////////////////////////////////////////////////////////////////////////////////////
 			// ORIGINAL code in constructor ActiveDirectoryLdapAuthenticationProvider(String domain, String url,String rootDn)
 			Assert.isTrue(StringUtils.hasText(url), "Url cannot be empty");
