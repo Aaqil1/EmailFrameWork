@@ -66,29 +66,29 @@ public class P3SybaseSingleConDAOImpl implements P3SybaseSingleConDAO {
 			processSQL1 = DataQueryUtils.replaceParamsInSQL(processSQL1, paramsMap);
 			processSQL2 = DataQueryUtils.replaceParamsInSQL(processSQL2, paramsMap);
 
-			log.debug("Exceuting : {} -DAO Call!", processSQL1);
+			log.info("Exceuting : {} -DAO Call!", processSQL1);
 			jdbcTemplateP3SybaseSC.execute(processSQL1);
-			log.debug("Successfully executed SQL -DAO Call!");
+			log.info("Successfully executed SQL -DAO Call!");
 
-			log.debug("Exceuting : {} -DAO Call!", processSQL2);
+			log.info("Exceuting : {} -DAO Call!", processSQL2);
 			jdbcTemplateP3SybaseSC.execute(processSQL2);
-			log.debug("Successfully executed SQL -DAO Call!");
+			log.info("Successfully executed SQL -DAO Call!");
 
-			log.debug("Exceuting : {} -DAO Call!", processSQL3);
+			log.info("Exceuting : {} -DAO Call!", processSQL3);
 			jdbcTemplateP3SybaseSC.execute(processSQL3);
-			log.debug("Successfully executed SQL -DAO Call!");
+			log.info("Successfully executed SQL -DAO Call!");
 
-			log.debug("Exceuting : {} -DAO Call!", underlyingSQL);
+			log.info("Exceuting : {} -DAO Call!", underlyingSQL);
 			resultMap = jdbcTemplateP3SybaseSC.query(underlyingSQL, new P3TradeRSExtractor());
-			log.debug("Successfully executed SQL -DAO Call!");
+			log.info("Successfully executed SQL -DAO Call!");
 
-			log.debug("Exceuting : {} -DAO Call!", processSQL4);
+			log.info("Exceuting : {} -DAO Call!", processSQL4);
 			jdbcTemplateP3SybaseSC.update(processSQL4);
-			log.debug("Successfully executed SQL -DAO Call!");
+			log.info("Successfully executed SQL -DAO Call!");
 
-			log.debug("Exceuting : {} -DAO Call!", processSQL5);
+			log.info("Exceuting : {} -DAO Call!", processSQL5);
 			jdbcTemplateP3SybaseSC.update(processSQL5);
-			log.debug("Successfully executed SQL -DAO Call!");
+			log.info("Successfully executed SQL -DAO Call!");
 		} catch (DataAccessException daEx) {
 			log.error("DataAccessException occurred while fetching data for P3 Trade Query ! " + daEx.getMessage());
 			throw new PortalDataException("DataAccessException occurred while fetching data for P3 Trade Query !",
@@ -100,7 +100,7 @@ public class P3SybaseSingleConDAOImpl implements P3SybaseSingleConDAO {
 
 		} finally {
 			scds.destroy();
-			log.debug("Successfully destroyed SingleConnectionDataSource -DAO Call!");
+			log.info("Successfully destroyed SingleConnectionDataSource -DAO Call!");
 		}
 		return resultMap;
 

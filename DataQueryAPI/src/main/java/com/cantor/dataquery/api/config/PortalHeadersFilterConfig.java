@@ -55,7 +55,7 @@ public class PortalHeadersFilterConfig implements Filter {
 			res.addHeader(AppConstants.Header_UserFirstName, userFirstName);
 		if (userEmail != null && !userEmail.isEmpty())
 			res.addHeader(AppConstants.Header_UserEmail, userEmail);
-		log.debug("Chain request {} : {}", req.getMethod(), req.getRequestURI());
+		log.info("Chain request {} : {}", req.getMethod(), req.getRequestURI());
 		chain.doFilter(request, response);
 
 	}

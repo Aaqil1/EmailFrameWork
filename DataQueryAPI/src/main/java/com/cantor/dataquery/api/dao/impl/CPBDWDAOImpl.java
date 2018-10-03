@@ -56,9 +56,9 @@ public class CPBDWDAOImpl implements CPBDWDAO {
 		Map<String, Object> brokerMappingMap = new LinkedHashMap<String, Object>();
 		try {
 			String queryToExecute = DataQueryUtils.replaceParamsInSQL(underlyingSQL, paramsMap);
-			log.debug("Exceuting : {} -DAO Call!", queryToExecute);
+			log.info("Exceuting : {} -DAO Call!", queryToExecute);
 			brokerMappingMap = jdbcTemplateCPBDW.query(queryToExecute, new BrokerMappingRSExtractor());
-			log.debug("Successfully executed SQL -DAO Call!");
+			log.info("Successfully executed SQL -DAO Call!");
 		} catch (DataAccessException daEx) {
 			log.error("DataAccessException occurred while fetching data for DW Broker Mapping ! " + daEx.getMessage());
 			throw new PortalDataException("DataAccessException occurred while fetching data for DW Broker Mapping !",
@@ -75,14 +75,14 @@ public class CPBDWDAOImpl implements CPBDWDAO {
 
 	@Override
 	public String getDefaultValue(String defaultValueSQL) throws PortalDataException {
-		log.debug("Execute defaultValueSQL : {} -DAO Call!", defaultValueSQL);
+		log.info("Execute defaultValueSQL : {} -DAO Call!", defaultValueSQL);
 		List<String> defaultValues = new ArrayList<String>();
 		String defaultValue = "";
 		try {
 			if (defaultValueSQL != null && !defaultValueSQL.isEmpty()) {
 				defaultValues = jdbcTemplateCPBDW.queryForList(defaultValueSQL, String.class);
 			}
-			log.debug("Successfully executed SQL -DAO Call!", defaultValueSQL);
+			log.info("Successfully executed SQL -DAO Call!", defaultValueSQL);
 
 			if (defaultValues != null && !defaultValues.isEmpty()) {
 				defaultValue = defaultValues.get(0);
@@ -106,9 +106,9 @@ public class CPBDWDAOImpl implements CPBDWDAO {
 		List<String> valueLookUp = new ArrayList<String>();
 		try {
 			if (valueLookupSQL != null && !valueLookupSQL.isEmpty()) {
-				log.debug("Execute valueLookupSQL : {} -DAO Call!", valueLookupSQL);
+				log.info("Execute valueLookupSQL : {} -DAO Call!", valueLookupSQL);
 				valueLookUp = jdbcTemplateCPBDW.queryForList(valueLookupSQL, String.class);
-				log.debug("Successfully executed SQL -DAO Call!", valueLookupSQL);
+				log.info("Successfully executed SQL -DAO Call!", valueLookupSQL);
 			}
 		} catch (DataAccessException daEx) {
 			log.error("DataAccessException occurred while executing valueLookupSQL ! " + daEx.getMessage());

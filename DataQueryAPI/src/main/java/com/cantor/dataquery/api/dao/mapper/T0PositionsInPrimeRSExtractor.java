@@ -53,7 +53,7 @@ public class T0PositionsInPrimeRSExtractor implements ResultSetExtractor<Map<Str
 		}
 		mp.put("columnDefs", metadataList);
 		mp.put("rowData", t0PositionsInPrimeList);
-		log.debug("extractData() Size of the resultSet is {} -DAO Call!", t0PositionsInPrimeList.size());
+		log.info("extractData() Size of the resultSet is {} -DAO Call!", t0PositionsInPrimeList.size());
 		return mp;
 	}
 

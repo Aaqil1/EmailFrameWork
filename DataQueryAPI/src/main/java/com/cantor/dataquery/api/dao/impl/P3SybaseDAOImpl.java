@@ -32,9 +32,9 @@ public class P3SybaseDAOImpl implements P3SybaseDAO {
 		Map<String, Object> p3PositionMap = new LinkedHashMap<String, Object>();
 		try {
 			String queryToExecute = DataQueryUtils.replaceParamsInSQL(underlyingSQL, paramsMap);
-			log.debug("Exceuting : {} -DAO Call!", queryToExecute);
+			log.info("Exceuting : {} -DAO Call!", queryToExecute);
 			p3PositionMap = jdbcTemplateP3Sybase.query(queryToExecute, new P3PositionRSExtractor());
-			log.debug("Successfully executed SQL -DAO Call!");
+			log.info("Successfully executed SQL -DAO Call!");
 		} catch (DataAccessException daEx) {
 			log.error("DataAccessException occurred while fetching data for P3 Position Query ! " + daEx.getMessage());
 			throw new PortalDataException("DataAccessException occurred while fetching data for P3 Position Query !",
@@ -55,9 +55,9 @@ public class P3SybaseDAOImpl implements P3SybaseDAO {
 		Map<String, Object> p3CashJournalsMap = new LinkedHashMap<String, Object>();
 		try {
 			String queryToExecute = DataQueryUtils.replaceParamsInSQL(underlyingSQL, paramsMap);
-			log.debug("Exceuting : {} -DAO Call!", queryToExecute);
+			log.info("Exceuting : {} -DAO Call!", queryToExecute);
 			p3CashJournalsMap = jdbcTemplateP3Sybase.query(queryToExecute, new P3CashJournalsRSExtractor());
-			log.debug("Successfully executed SQL -DAO Call!");
+			log.info("Successfully executed SQL -DAO Call!");
 		} catch (DataAccessException daEx) {
 			log.error("DataAccessException occurred while fetching data for P3 Cash Journals ! " + daEx.getMessage());
 			throw new PortalDataException("DataAccessException occurred while fetching data for P3 Cash Journals !",
@@ -78,9 +78,9 @@ public class P3SybaseDAOImpl implements P3SybaseDAO {
 		Map<String, Object> t0PositionsInPrimeMap = new LinkedHashMap<String, Object>();
 		try {
 			String queryToExecute = DataQueryUtils.replaceParamsInSQL(underlyingSQL, paramsMap);
-			log.debug("Exceuting : {} -DAO Call!", queryToExecute);
+			log.info("Exceuting : {} -DAO Call!", queryToExecute);
 			t0PositionsInPrimeMap = jdbcTemplateP3Sybase.query(queryToExecute, new T0PositionsInPrimeRSExtractor());
-			log.debug("Successfully executed SQL -DAO Call!");
+			log.info("Successfully executed SQL -DAO Call!");
 		} catch (DataAccessException daEx) {
 			log.error("DataAccessException occurred while fetching data for T-0 Positions in Prime ! "
 					+ daEx.getMessage());

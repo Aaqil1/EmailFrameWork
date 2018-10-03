@@ -35,7 +35,7 @@ public class PortalDAOImpl implements PortalDAO {
 	@Override
 	public List<View> getAllViewsList() throws PortalDataException {
 		List<View> viewList = new ArrayList<View>();
-		log.debug("Get View Table Info -DAO Call!");
+		log.info("Get View Table Info -DAO Call!");
 		try {
 			viewList = jdbcTemplatePortal.query(AppConstants.AllViewsSQL, new RowMapper<View>() {
 
@@ -51,7 +51,7 @@ public class PortalDAOImpl implements PortalDAO {
 				}
 
 			});
-			log.debug("Successfully completed Get Views Table Info -DAO Call!");
+			log.info("Successfully completed Get Views Table Info -DAO Call!");
 
 		} catch (DataAccessException daEx) {
 			log.error("DataAccessException occurred while fetching View Table Info ! " + daEx.getMessage());
@@ -74,7 +74,7 @@ public class PortalDAOImpl implements PortalDAO {
 		paramsMap.put("viewName", viewName);
 		try {
 			String queryToExecute = DataQueryUtils.replaceParamsInSQL(AppConstants.ViewsSQL, paramsMap);
-			log.debug("Get View Object for the View : {} -DAO Call!", viewName);
+			log.info("Get View Object for the View : {} -DAO Call!", viewName);
 
 			view = jdbcTemplatePortal.queryForObject(queryToExecute, new RowMapper<View>() {
 
@@ -90,7 +90,7 @@ public class PortalDAOImpl implements PortalDAO {
 				}
 
 			});
-			log.debug("Successfully completed Get View Object for the View : {} -DAO Call!", viewName);
+			log.info("Successfully completed Get View Object for the View : {} -DAO Call!", viewName);
 		} catch (DataAccessException daEx) {
 			log.error(
 					"DataAccessException occurred while fetching View Object for the View : {} ! " + daEx.getMessage(),
@@ -112,7 +112,7 @@ public class PortalDAOImpl implements PortalDAO {
 	@Override
 	public List<Params> getAllParamsList() throws PortalDataException {
 		List<Params> paramsList = new ArrayList<Params>();
-		log.debug("Get Params Table Info -DAO Call!");
+		log.info("Get Params Table Info -DAO Call!");
 
 		try {
 			paramsList = jdbcTemplatePortal.query(AppConstants.AllParamsSQL, new RowMapper<Params>() {
@@ -134,7 +134,7 @@ public class PortalDAOImpl implements PortalDAO {
 				}
 
 			});
-			log.debug("Successfully completed Get Params Table Info -DAO Call!");
+			log.info("Successfully completed Get Params Table Info -DAO Call!");
 		} catch (DataAccessException daEx) {
 			log.error("DataAccessException occurred while fetching Params Table Info ! " + daEx.getMessage());
 			throw new PortalDataException("DataAccessException occurred while fetching Params Table Info !", daEx);
@@ -155,7 +155,7 @@ public class PortalDAOImpl implements PortalDAO {
 		paramsMap.put("viewName", viewName);
 		try {
 			String queryToExecute = DataQueryUtils.replaceParamsInSQL(AppConstants.ParamsSQL, paramsMap);
-			log.debug("Get Params List for the View : {} -DAO Call!", viewName);
+			log.info("Get Params List for the View : {} -DAO Call!", viewName);
 
 			paramsList = jdbcTemplatePortal.query(queryToExecute, new RowMapper<Params>() {
 
@@ -176,7 +176,7 @@ public class PortalDAOImpl implements PortalDAO {
 				}
 
 			});
-			log.debug("Successfully completed Get Params List for the View : {} -DAO Call!", viewName);
+			log.info("Successfully completed Get Params List for the View : {} -DAO Call!", viewName);
 		} catch (DataAccessException daEx) {
 			log.error(
 					"DataAccessException occurred while fetching Params List for the View : {} ! " + daEx.getMessage(),
@@ -201,7 +201,7 @@ public class PortalDAOImpl implements PortalDAO {
 		paramsMap.put("userId", userId);
 		try {
 			String queryToExecute = DataQueryUtils.replaceParamsInSQL(AppConstants.UserPreferencesSQL, paramsMap);
-			log.debug("Get User Preferences for the userId : {} -DAO Call!", userId);
+			log.info("Get User Preferences for the userId : {} -DAO Call!", userId);
 			userPreferencesList = jdbcTemplatePortal.query(queryToExecute, new RowMapper<UserPreference>() {
 
 				@Override
@@ -214,7 +214,7 @@ public class PortalDAOImpl implements PortalDAO {
 				}
 
 			});
-			log.debug("Successfully Fetched User Preferences for the userId : {} -DAO Call!", userId);
+			log.info("Successfully Fetched User Preferences for the userId : {} -DAO Call!", userId);
 		} catch (DataAccessException daEx) {
 			log.error("DataAccessException occurred while fetching User Preferences for the userId : {} ! "
 					+ daEx.getMessage(), userId);
@@ -237,7 +237,7 @@ public class PortalDAOImpl implements PortalDAO {
 	@Override
 	public void saveUserPreferences(String userId, int viewId, Map<String, Object> paramsMap)
 			throws PortalDataException {
-		log.debug("Saving userpreferences for userId : {} and viewId : {} -DAO Call!", userId, viewId);
+		log.info("Saving userpreferences for userId : {} and viewId : {} -DAO Call!", userId, viewId);
 		try {
 			for (String key : paramsMap.keySet()) {
 
@@ -248,11 +248,11 @@ public class PortalDAOImpl implements PortalDAO {
 				userPfParamsMap.put("paramValue", paramsMap.get(key));
 				String queryToExecute = DataQueryUtils.replaceParamsInSQL(AppConstants.UserPreferencesMergeSQL,
 						userPfParamsMap);
-				log.debug("Executing SQL : {} -DAO Call!", queryToExecute);
+				log.info("Executing SQL : {} -DAO Call!", queryToExecute);
 				jdbcTemplatePortal.update(queryToExecute);
 
 			}
-			log.debug("Successfully saved userpreferences for userId : {} and viewId : {} -DAO Call!", userId, viewId);
+			log.info("Successfully saved userpreferences for userId : {} and viewId : {} -DAO Call!", userId, viewId);
 		} catch (DataAccessException daEx) {
 			log.error("DataAccessException occurred while saving User Preferences for the userId : {} ! "
 					+ daEx.getMessage(), userId);

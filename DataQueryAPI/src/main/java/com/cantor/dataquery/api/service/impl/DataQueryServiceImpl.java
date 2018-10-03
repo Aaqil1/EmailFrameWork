@@ -62,7 +62,7 @@ public class DataQueryServiceImpl implements DataQueryService {
 	@Override
 	public List<ViewParamDetailsMap> getViewParamDetailsMap() throws PortalServiceException {
 		List<ViewParamDetailsMap> viewParamsMap = new ArrayList<ViewParamDetailsMap>();
-		log.debug("Get VIEW_PARAMS_MAP -Service Call!");
+		log.info("Get VIEW_PARAMS_MAP -Service Call!");
 		try {
 			List<View> viewList = portalDAO.getAllViewsList();
 			List<Params> paramsList = portalDAO.getAllParamsList();
@@ -94,7 +94,7 @@ public class DataQueryServiceImpl implements DataQueryService {
 
 				viewParamsMap.add(new ViewParamDetailsMap(viewName, paramDetails));
 			}
-			log.debug("Successfully completed Get VIEW_PARAMS_MAP -Service Call!");
+			log.info("Successfully completed Get VIEW_PARAMS_MAP -Service Call!");
 		} catch (PortalDataException pdEx) {
 			log.error("PortalDataException occured while Fetching VIEW_PARAMS_MAP !");
 			throw new PortalServiceException("PortalDataException while Fetching VIEW_PARAMS_MAP !", pdEx);
@@ -109,21 +109,21 @@ public class DataQueryServiceImpl implements DataQueryService {
 	@Override
 	public Map<String, Object> getGridData(String viewName, Map<String, Object> paramsMap)
 			throws PortalServiceException {
-		log.debug("Fetch Grid Data for View : {} -Service Call!", viewName);
+		log.info("Fetch Grid Data for View : {} -Service Call!", viewName);
 		Map<String, Object> resultMap = new LinkedHashMap<String, Object>();
 
 		List<String> paramsFromUI = new ArrayList<String>(paramsMap.keySet());
 
 		if (DataQueryUtils.validateParams(viewName, paramsFromUI)) {
 			try {
-				log.debug("Fetch View Object for View : {} -Service Call!", viewName);
+				log.info("Fetch View Object for View : {} -Service Call!", viewName);
 				View viewObject = portalDAO.getViewsObject(viewName);
-				log.debug("Successfully Fetched View Object for View : {} -Service Call!", viewName);
+				log.info("Successfully Fetched View Object for View : {} -Service Call!", viewName);
 				String underlyingSQL = viewObject.getUnderlyingSQL();
 
-				log.debug("Fetch Params List for View : {} -Service Call!", viewName);
+				log.info("Fetch Params List for View : {} -Service Call!", viewName);
 				List<Params> paramsList = portalDAO.getParamsList(viewName);
-				log.debug("Successfully Fetched Params List for View : {} -Service Call!", viewName);
+				log.info("Successfully Fetched Params List for View : {} -Service Call!", viewName);
 
 				for (Params params : paramsList) {
 					if (paramsFromUI.contains(params.getParamName())) {
@@ -143,7 +143,7 @@ public class DataQueryServiceImpl implements DataQueryService {
 				} else if (viewName.equalsIgnoreCase(AppConstants.T0_POSITIONS_IN_PRIME)) {
 					resultMap = p3SybaseDAO.getT0PositionsInPrime(underlyingSQL, paramsMap);
 				}
-				log.debug("Successfully Fetched Grid Data for View : {} -Service Call!", viewName);
+				log.info("Successfully Fetched Grid Data for View : {} -Service Call!", viewName);
 			} catch (PortalDataException pdEx) {
 				log.error("PortalDataException occured while fetching data for the viewName : " + viewName);
 				throw new PortalServiceException(
@@ -167,7 +167,7 @@ public class DataQueryServiceImpl implements DataQueryService {
 	@Override
 	public Map<String, Object> getTradeData(String viewName, Map<String, Object> paramsMap)
 			throws PortalServiceException {
-		log.debug("Fetch Grid Data for View : {} -Service Call!", viewName);
+		log.info("Fetch Grid Data for View : {} -Service Call!", viewName);
 		Map<String, Object> resultMap = new LinkedHashMap<String, Object>();
 
 		List<String> paramsFromUI = new ArrayList<String>(paramsMap.keySet());
@@ -176,12 +176,12 @@ public class DataQueryServiceImpl implements DataQueryService {
 
 			try {
 
-				log.debug("Fetch View Object for View : {} -Service Call!", viewName);
+				log.info("Fetch View Object for View : {} -Service Call!", viewName);
 				View viewObject = portalDAO.getViewsObject(viewName);
-				log.debug("Successfully Fetched View Object for View : {} -Service Call!", viewName);
-				log.debug("Fetch Params List for View : {} -Service Call!", viewName);
+				log.info("Successfully Fetched View Object for View : {} -Service Call!", viewName);
+				log.info("Fetch Params List for View : {} -Service Call!", viewName);
 				List<Params> paramsList = portalDAO.getParamsList(viewName);
-				log.debug("Successfully Fetched Params List for View : {} -Service Call!", viewName);
+				log.info("Successfully Fetched Params List for View : {} -Service Call!", viewName);
 				resultMap = p3SybaseSingleConDAO.getP3Trade(viewObject, paramsList, paramsMap);
 
 			} catch (PortalDataException pdEx) {
@@ -208,7 +208,7 @@ public class DataQueryServiceImpl implements DataQueryService {
 		List<UserPreference> userPreferenceList = null;
 		try {
 			List<View> viewList = portalDAO.getAllViewsList();
-			log.debug("Get User Preferences for the userId : {} -Service Call!", userId);
+			log.info("Get User Preferences for the userId : {} -Service Call!", userId);
 			List<UserPreference> userPreferences = portalDAO.getUserPreferences(userId);
 
 			for (View view : viewList) {
@@ -222,7 +222,7 @@ public class DataQueryServiceImpl implements DataQueryService {
 				if (userPreferenceList.size() > 0)
 					userPreferencesMap.put(viewName, userPreferenceList);
 			}
-			log.debug("Successfully Fetched User Preferences for the userId : {} -Service Call!", userId);
+			log.info("Successfully Fetched User Preferences for the userId : {} -Service Call!", userId);
 		} catch (PortalDataException pdEx) {
 			log.error("PortalDataException occured while fetching User Preferences for the userId : " + userId);
 			throw new PortalServiceException(
@@ -239,13 +239,13 @@ public class DataQueryServiceImpl implements DataQueryService {
 	@Override
 	public void saveUserPreferences(String userId, String viewName, Map<String, Object> paramsMap)
 			throws PortalServiceException {
-		log.debug("Fetch View Object for View : {} -Service Call!", viewName);
+		log.info("Fetch View Object for View : {} -Service Call!", viewName);
 		try {
 			View viewObject = portalDAO.getViewsObject(viewName);
-			log.debug("Successfully Fetched View Object for View : {} -Service Call!", viewName);
-			log.debug("Save User Preferences for the userId : {} -Service Call!", userId);
+			log.info("Successfully Fetched View Object for View : {} -Service Call!", viewName);
+			log.info("Save User Preferences for the userId : {} -Service Call!", userId);
 			portalDAO.saveUserPreferences(userId, viewObject.getViewId(), paramsMap);
-			log.debug("Successfully Saved User Preferences for the userId : {} -Service Call!", userId);
+			log.info("Successfully Saved User Preferences for the userId : {} -Service Call!", userId);
 		} catch (PortalDataException pdEx) {
 			log.error("PortalDataException occured while saving User Preferences for the userId : " + userId);
 			throw new PortalServiceException(
