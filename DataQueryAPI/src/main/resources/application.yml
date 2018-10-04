@@ -75,16 +75,16 @@ spring:
     baseline-on-migrate: true
   portal-db:     
     jdbc-url: jdbc:postgresql://njcfsapp-vd2:5433/cpsportaldev
-    password: Portal4me 
     username: cpsportaldev
+    password: Portal4me    
   cpb-dw-db:
     jdbc-url: jdbc:sqlserver://db-beta-cfsecured:1433;databaseName=CPB_DW
-    password: Cantor4me
     username: cpbsvcs
+    password: Cantor4me    
   p3-sybase-db:
     jdbc-url: jdbc:sybase:Tds:sybuscfgprd02:7000/P3_data
-    password: Cantor4me
     username: cpbsvcs
+    password: Cantor4me    
 
 logging:
   level:
@@ -115,16 +115,16 @@ spring:
     baseline-on-migrate: true
   portal-db:     
     jdbc-url: jdbc:postgresql://njcfsapp-vd2:5433/cpsportal
-    password: Portal4me 
     username: cpsportal
+    password: Portal4me    
   cpb-dw-db:
     jdbc-url: jdbc:sqlserver://db-dev-cfsecured:1433;databaseName=CPB_DW
-    password: Cantor4me
     username: cpbsvcs
+    password: Cantor4me    
   p3-sybase-db:
-    jdbc-url: jdbc:sybase:Tds:sybuscfgprd02:7000/P3_data
-    password: Cantor4me
-    username: cpbsvcs 
+    jdbc-url: jdbc:sybase:Tds:sybusesrpt01:7000/P3_data
+    username: cpbsvcs
+    password: espeed     
 
 logging:
   level:
@@ -154,16 +154,16 @@ spring:
     baseline-on-migrate: true
   portal-db:     
     jdbc-url: jdbc:postgresql://tbcfsapp-vp2:5432/cpsportal
-    password: Portal4me 
     username: cpsportal
+    password: Portal4me    
   cpb-dw-db:
     jdbc-url: jdbc:sqlserver://db-prod-cfsecured:1433;databaseName=CPB_DW
-    password: Cantor4me
     username: cpbsvcs
+    password: Cantor4me    
   p3-sybase-db:
-    jdbc-url: jdbc:sybase:Tds:sybuscfgprd02:7000/P3_data
-    password: Cantor4me
+    jdbc-url: jdbc:sybase:Tds:sybusesrpt01:7000/P3_data    
     username: cpbsvcs
+    password: espeed
 
 logging:
   level:
