@@ -36,7 +36,7 @@ public class DataQueryUtils {
 					&& (paramsFromUI.contains(AppConstants.PARAM_ACCOUNT_NBR)
 							|| paramsFromUI.contains(AppConstants.PARAM_CUSIP_NUMBER));
 		else if (viewName.equalsIgnoreCase(AppConstants.P3_CASH_JOURNALS_QUERY))
-			return paramsFromUI.contains(AppConstants.PARAM_FIRM_NBR)
+			status = paramsFromUI.contains(AppConstants.PARAM_FIRM_NBR)
 					&& (paramsFromUI.contains(AppConstants.PARAM_ENTRY_DATE_START)
 							&& paramsFromUI.contains(AppConstants.PARAM_ENTRY_DATE_END))
 					&& paramsFromUI.contains(AppConstants.PARAM_ACCOUNT_NBR);

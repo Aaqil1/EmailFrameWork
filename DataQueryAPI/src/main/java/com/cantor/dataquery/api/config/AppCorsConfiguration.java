@@ -3,13 +3,18 @@ package com.cantor.dataquery.api.config;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 
 import com.cantor.dataquery.api.constants.AppConstants;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Configuration
+@Order(0)
+@Slf4j
 public class AppCorsConfiguration {
 
 	@Bean
@@ -29,7 +34,6 @@ public class AppCorsConfiguration {
 
 		FilterRegistrationBean<CorsFilter> bean = new FilterRegistrationBean<CorsFilter>();
 		bean.setFilter(new CorsFilter(source));
-		bean.setOrder(0);
 		return bean;
 	}
 }
