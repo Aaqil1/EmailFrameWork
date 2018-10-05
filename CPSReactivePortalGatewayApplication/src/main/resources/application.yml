@@ -95,7 +95,8 @@ spring:
           useInsecureTrustManager: true
       filter:
         secure-headers:
-          content-security-policy: "default-src 'self' 'unsafe-inline' 'unsafe-eval' ; img-src * data: ; font-src * ; media-src * ; connect-src * ;"
+          #content-security-policy: "default-src 'self' 'unsafe-inline' 'unsafe-eval' ; img-src * data: ; font-src * ; media-src * ; connect-src * ;"
+          content-security-policy: "default-src * 'self' data: 'unsafe-inline' 'unsafe-eval' ;"
           frame-options: SAMEORIGIN
           strict-transport-security: 
           referrer-policy: strict-origin-when-cross-origin
@@ -168,7 +169,11 @@ spring:
   profiles: beta
   flyway:
     enabled: true
-  
+  cloud:
+    gateway:
+      filter:
+        secure-headers:
+          strict-transport-security: "max-age=3600;" 
   
 server:
   port: 18443
@@ -190,6 +195,8 @@ cpsportal:
     password: Portal4me
     username: cpsportal
 
+
+
 ---
 ############################################################################################
 ##
@@ -199,7 +206,12 @@ spring:
   profiles: production
   flyway:
     enabled: true
-  
+  cloud:
+    gateway:
+      filter:
+        secure-headers:
+          strict-transport-security: "max-age=3600;" 
+
 server:
   port: 18443
   ssl:
