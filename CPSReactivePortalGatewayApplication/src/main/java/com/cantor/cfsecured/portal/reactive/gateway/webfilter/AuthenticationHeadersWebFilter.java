@@ -50,22 +50,22 @@ public class AuthenticationHeadersWebFilter implements WebFilter {
 	            if (principal1 instanceof CPSPortalUser) {
 	            	CPSPortalUser user = (CPSPortalUser) principal1;
 	            	log.debug("Mapping Principal TYPE CPSPortalUser");
-	                mutate.header(CPSPortalConstants.Header_LoginId, CPSPortalUtils.stripNonAscii(user.getUsername()))
-					.header(CPSPortalConstants.Header_UserFirstName, CPSPortalUtils.stripNonAscii(user.getFirstName()))
-					.header(CPSPortalConstants.Header_UserLastName, CPSPortalUtils.stripNonAscii(user.getLastName()))
-					.header(CPSPortalConstants.Header_UserEmail, CPSPortalUtils.stripNonAscii(user.getEmailAddress()))
-					.header(CPSPortalConstants.Header_UserTelephoneNum, CPSPortalUtils.stripNonAscii(user.getTelephoneNum()))
-					.header(CPSPortalConstants.Header_UserWorkTitle, CPSPortalUtils.stripNonAscii(user.getWorkTitle()))
-					.header(CPSPortalConstants.Header_UserCountry, CPSPortalUtils.stripNonAscii(user.getCountry()))
-					.header(CPSPortalConstants.Header_UserStreetAddr, CPSPortalUtils.stripNonAscii(user.getStreetAddr()))
-					.header(CPSPortalConstants.Header_UserCompanyName, CPSPortalUtils.stripNonAscii(user.getCompanyName()));
+	                mutate.header(CPSPortalConstants.Header_LoginId, headerify(user.getUsername()))
+					.header(CPSPortalConstants.Header_UserFirstName, headerify(user.getFirstName()))
+					.header(CPSPortalConstants.Header_UserLastName, headerify(user.getLastName()))
+					.header(CPSPortalConstants.Header_UserEmail, headerify(user.getEmailAddress()))
+					.header(CPSPortalConstants.Header_UserTelephoneNum, headerify(user.getTelephoneNum()))
+					.header(CPSPortalConstants.Header_UserWorkTitle, headerify(user.getWorkTitle()))
+					.header(CPSPortalConstants.Header_UserCountry, headerify(user.getCountry()))
+					.header(CPSPortalConstants.Header_UserStreetAddr, headerify(user.getStreetAddr()))
+					.header(CPSPortalConstants.Header_UserCompanyName, headerify(user.getCompanyName()));
 	            } else if (principal1 instanceof CPSPortalAnonymousUser) {
 	            	UserDetails user = (UserDetails) principal1;
-	            	mutate.header(CPSPortalConstants.Header_LoginId, CPSPortalUtils.stripNonAscii(user.getUsername()));
+	            	mutate.header(CPSPortalConstants.Header_LoginId, headerify(user.getUsername()));
 	            } else if (principal1 instanceof UserDetails) {
 	            	UserDetails user = (UserDetails) principal1;
 	            	log.error("Principal not a CPSPortalUser!  Setting {} only = {}",CPSPortalConstants.Header_LoginId, user.getUsername());
-	            	mutate.header(CPSPortalConstants.Header_LoginId, CPSPortalUtils.stripNonAscii(user.getUsername()));
+	            	mutate.header(CPSPortalConstants.Header_LoginId, headerify(user.getUsername()));
 	            } else {
 	            	log.error("No clue what this Authentication is.  Continuing. {}",principal1);
 	            }
@@ -74,4 +74,10 @@ public class AuthenticationHeadersWebFilter implements WebFilter {
 	        return mutate;
 	    }).flatMap(builder -> webFilterChain.filter(serverWebExchange.mutate().request(builder.build()).build()));
 	}	
+	
+	private static String headerify(String str) {
+		if(str == null) 
+			return "";
+		return CPSPortalUtils.stripNonAscii(str);
+	}
 }

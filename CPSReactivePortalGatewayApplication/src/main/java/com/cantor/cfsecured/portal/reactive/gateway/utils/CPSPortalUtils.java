@@ -1,10 +1,10 @@
 package com.cantor.cfsecured.portal.reactive.gateway.utils;
 
-import lombok.NonNull;
-
 public class CPSPortalUtils {
 
-	public static String stripNonAscii(@NonNull String str) {
+	public static String stripNonAscii(String str) {
+		if( str == null)
+			return null;
 		return str.replaceAll("[^\\p{ASCII}]", "").trim();
 	}
 	
