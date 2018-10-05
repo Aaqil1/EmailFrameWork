@@ -137,17 +137,15 @@ public class CommonsDAOImpl implements CommonsDAO {
 
 	@Override
 	public String getDefaultValue(String defaultValueSQL) throws PortalDataException {
-		log.info("Execute defaultValueSQL : {} -DAO Call!", defaultValueSQL);
+
 		List<String> defaultValues = new ArrayList<String>();
 		String defaultValue = "";
 		try {
 			if (defaultValueSQL != null && !defaultValueSQL.isEmpty()) {
+				log.info("Execute defaultValueSQL : {} -DAO Call!", defaultValueSQL);
 				defaultValues = jdbcTemplateCPBDW.queryForList(defaultValueSQL, String.class);
-			}
-			log.info("Successfully executed SQL -DAO Call!", defaultValueSQL);
-
-			if (defaultValues != null && !defaultValues.isEmpty()) {
 				defaultValue = defaultValues.get(0);
+				log.info("Successfully executed SQL -DAO Call!", defaultValueSQL);
 			}
 		} catch (DataAccessException daEx) {
 			log.error("DataAccessException occurred while executing defaultValueSQL ! " + daEx.getMessage());
