@@ -87,6 +87,7 @@ spring:
     timeout: 12h
   flyway:
     table: cpsportalproxy_schema_ver
+    baseline-on-migrate:  true
   cloud:
     gateway:
       httpclient:
@@ -94,9 +95,11 @@ spring:
           useInsecureTrustManager: true
       filter:
         secure-headers:
-          content-security-policy: "default-src 'self' ; script-src 'self' ; style-src 'self' ; img-src * ; font-src * ; connect-src 'self' ; media-src * ; object-src 'self' ; child-src 'self' ;"
-
-
+          content-security-policy: "default-src 'self' 'unsafe-inline' 'unsafe-eval' ; img-src * data: ; font-src * ; media-src * ; connect-src * ;"
+          frame-options: SAMEORIGIN
+          strict-transport-security: 
+          referrer-policy: strict-origin-when-cross-origin
+          
 ############################################################################################
   
 ---
@@ -108,7 +111,7 @@ spring:
   profiles: default
   flyway:
     table: cpsportalproxy_schema_ver_default
-    enabled: false
+    #enabled: false
 
 logging:
   path: logs
@@ -134,7 +137,7 @@ spring:
   profiles: dev
   flyway:
     table: cpsportalproxy_schema_ver
-    enabled: true
+    enabled: false
 
 server:
   port: 12345

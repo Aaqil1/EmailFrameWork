@@ -21,8 +21,6 @@ import reactor.core.publisher.Mono;
 @Component
 @Slf4j
 public class LoginPageWorkaroundWebFilter implements WebFilter {
-	
-	
 	@Override
 	public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
 		String path = exchange.getRequest().getURI().getPath();

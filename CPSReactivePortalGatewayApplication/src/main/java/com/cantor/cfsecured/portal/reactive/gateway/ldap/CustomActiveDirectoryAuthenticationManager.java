@@ -57,6 +57,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 
+import com.cantor.cfsecured.portal.reactive.gateway.user.CPSPortalTempRoleService;
+
 import lombok.extern.slf4j.Slf4j;
 
 /*
@@ -132,17 +134,18 @@ public class CustomActiveDirectoryAuthenticationManager extends AbstractLdapAuth
 		// CUSTOMIZED
 		private CantorActiveDirectoryConfiguration cantorADConfig;
 		private LdapTemplate ldap;
-		private GrantedAuthority userRoleAuthority = new SimpleGrantedAuthority("ROLE_USER");
+		private CPSPortalTempRoleService tempRoleService;
 		// CUSTOMIZED
 
 				
 		@Autowired
-		public CustomActiveDirectoryAuthenticationManager(CantorActiveDirectoryConfiguration cantorADConfig, @Qualifier("CADADLdapTemplate") LdapTemplate cLdap) {
+		public CustomActiveDirectoryAuthenticationManager(CantorActiveDirectoryConfiguration cantorADConfig, @Qualifier("CADADLdapTemplate") LdapTemplate cLdap, CPSPortalTempRoleService roleSvc) {
 			// CUSTOMIZED
 			// This URLs from CantorActiveDirectoryConfiguration are most likely (if configured) to be global catalog
 			// ports, and the DN will be set to allow searches across the forest (multi-domain).
 			this.cantorADConfig = cantorADConfig;
 			this.ldap = cLdap;
+			this.tempRoleService = roleSvc;
 
 			String domain = ""; // empty domain means createBindPrincipal() does nothing, which is what we need.
 			String url = this.cantorADConfig.getFullLdapURL();
@@ -260,12 +263,17 @@ public class CustomActiveDirectoryAuthenticationManager extends AbstractLdapAuth
 			
 			
 			String[] groups = userData.getStringAttributes("memberOf");
-
+			//CUSTOMIZED BEGIN
+			String sAMAccountName = userData.getStringAttribute("sAMAccountName");
+			//CUSTOMIZED END
+			
 			if (groups == null) {
 				log.debug("No values for 'memberOf' attribute.");
 
 				//return AuthorityUtils.NO_AUTHORITIES;
-				return Collections.unmodifiableCollection(Collections.singleton(userRoleAuthority)); //CUSTOMIZED
+				//CUSTOMIZED BEGIN
+				return Collections.unmodifiableCollection(tempRoleService.loadUserAuthoritiesFromDB(sAMAccountName, Collections.emptyList()));
+				//CUSTOMIZED END
 			}
 
 			if (log.isDebugEnabled()) {
@@ -275,14 +283,15 @@ public class CustomActiveDirectoryAuthenticationManager extends AbstractLdapAuth
 			ArrayList<GrantedAuthority> authorities = new ArrayList<>(
 					groups.length);
 
-			//CUSTOMIZED
-			authorities.add(userRoleAuthority); 
-			
 			for (String group : groups) {
 				authorities.add(new SimpleGrantedAuthority(new DistinguishedName(group)
 						.removeLast().getValue()));
 			}
 
+			//CUSTOMIZED BEGIN
+			authorities.addAll(tempRoleService.loadUserAuthoritiesFromDB(sAMAccountName, authorities));
+			//CUSTOMIZED END
+						
 			return authorities;
 			
 		}
