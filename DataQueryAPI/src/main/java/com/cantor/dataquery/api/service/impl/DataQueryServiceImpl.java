@@ -97,11 +97,11 @@ public class DataQueryServiceImpl implements DataQueryService {
 			log.info("Successfully completed Get VIEW_PARAMS_MAP -Service Call!");
 		} catch (PortalDataException pdEx) {
 			log.error("PortalDataException occured while Fetching VIEW_PARAMS_MAP !");
-			throw new PortalServiceException("PortalDataException while Fetching VIEW_PARAMS_MAP !", pdEx);
+			throw new PortalServiceException("PortalDataException occured while Fetching VIEW_PARAMS_MAP !", pdEx);
 
 		} catch (Exception ex) {
 			log.error("Exception occured while Fetching VIEW_PARAMS_MAP !");
-			throw new PortalServiceException("Exception while Fetching VIEW_PARAMS_MAP !", ex);
+			throw new PortalServiceException("Exception occured while Fetching VIEW_PARAMS_MAP !", ex);
 		}
 		return viewParamsMap;
 	}
@@ -155,7 +155,7 @@ public class DataQueryServiceImpl implements DataQueryService {
 						ex);
 			}
 		} else {
-			log.error("PortalServiceException while validating parameters for the viewName : {} ! ValidationError : {}",
+			log.error("PortalServiceException occured while validating parameters for the viewName : {} ! ValidationError : {}",
 					viewName, validationMessages.get(viewName));
 			throw new PortalServiceException(validationMessages.get(viewName));
 		}
@@ -194,7 +194,7 @@ public class DataQueryServiceImpl implements DataQueryService {
 
 			}
 		} else {
-			log.error("PortalServiceException while validating parameters for the viewName : {} ! ValidationError : {}",
+			log.error("PortalServiceException occured while validating parameters for the viewName : {} ! ValidationError : {}",
 					viewName, validationMessages.get(viewName));
 			throw new PortalServiceException(validationMessages.get(viewName));
 		}

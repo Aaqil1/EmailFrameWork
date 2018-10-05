@@ -58,7 +58,7 @@ public class BrokerMappingRSExtractor implements ResultSetExtractor<Map<String, 
 		}
 		mp.put("columnDefs", metadataList);
 		mp.put("rowData", brokerMappingList);
-		log.info("extractData() Size of the resultSet is {} -DAO Call!", brokerMappingList.size());
+		log.info("Size of the resultSet is {} -DAO Call!", brokerMappingList.size());
 		return mp;
 	}
 

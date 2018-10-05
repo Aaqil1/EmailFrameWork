@@ -10,6 +10,29 @@ created_on timestamp NOT NULL,
 created_by varchar(10) NOT NULL
 );
 
+CREATE TABLE "public"."params"(
+view_id INTEGER REFERENCES view(VIEW_ID),
+param_label varchar(100) NOT NULL,
+param_name varchar(100) NOT NULL,
+param_type varchar(100) NOT NULL,
+is_mandatory char(1) NOT NULL,
+default_value_sql varchar(1000),
+value_lookup_sql varchar(1000),
+underlying_sql_filter varchar(1000),
+created_on timestamp NOT NULL,
+created_by varchar(10) NOT NULL,
+PRIMARY KEY (view_id,param_name) 
+);
+
+CREATE TABLE "public"."user_preference"(
+user_id varchar(100) NOT NULL,
+view_id INTEGER NOT NULL,
+param_name varchar(100) NOT NULL,
+param_value varchar(100) NOT NULL,
+created_on timestamp NOT NULL,
+PRIMARY KEY (user_id,view_id,param_name) 
+);
+
 INSERT INTO "public"."view" (view_name,underlying_sql,created_on,created_by) 
 VALUES ('DW Client Sub Account',
 'SELECT NAME, ACCT_NBR, GSEC_CLIENT_NBR, SHORT_NAME, SBS_MARGIN, DVP, DATE_OPENED, DATE_CLOSED FROM SUB_ACCOUNT WHERE CLIENT_FUND_NBR = :clientFundNbr',
@@ -40,20 +63,6 @@ VALUES ('T-0 Positions in Prime',
 'SELECT ACCT_NBR,CUSIP_NUMBER, CASE WHEN ACCT_TYPE=''2'' THEN ''MARGIN'' WHEN ACCT_TYPE=''3'' THEN ''SHORT'' WHEN ACCT_TYPE=''4'' THEN ''CASH TRADES TO BE REPO'' ELSE ACCT_TYPE END as ACCT_TYPE_NAME, convert(varchar,cast(SUM(TRADE_QUANTITY) as money),1) as TRADE_QUANTITY FROM POSMST WHERE FIRM_NBR=''32'' AND ACCT_NBR IN (''32500009'') GROUP BY ACCT_NBR,CUSIP_NUMBER,  CASE WHEN ACCT_TYPE=''2'' THEN ''MARGIN'' WHEN ACCT_TYPE=''3'' THEN ''SHORT'' WHEN ACCT_TYPE=''4'' THEN ''CASH TRADES TO BE REPO'' ELSE ACCT_TYPE END HAVING SUM(TRADE_QUANTITY)  <> 0 ORDER BY ACCT_NBR, ACCT_TYPE_NAME',
 CURRENT_TIMESTAMP,'SD100116');
 
-
-CREATE TABLE "public"."params"(
-view_id INTEGER REFERENCES view(VIEW_ID),
-param_label varchar(100) NOT NULL,
-param_name varchar(100) NOT NULL,
-param_type varchar(100) NOT NULL,
-is_mandatory char(1) NOT NULL,
-default_value_sql varchar(1000),
-value_lookup_sql varchar(1000),
-underlying_sql_filter varchar(1000),
-created_on timestamp NOT NULL,
-created_by varchar(10) NOT NULL,
-PRIMARY KEY (view_id,param_name) 
-);
 
 
 INSERT INTO "public"."params" (view_id,param_label,param_name,param_type,is_mandatory,default_value_sql,value_lookup_sql,underlying_sql_filter,created_on,created_by) 
@@ -107,12 +116,3 @@ VALUES (5,'Account Number','accountNbr','TEXT','N','','','AND t.ACCT_NBR = :acco
 INSERT INTO "public"."params" (view_id,param_label,param_name,param_type,is_mandatory,default_value_sql,value_lookup_sql,underlying_sql_filter,created_on,created_by) 
 VALUES (5,'Cusip Number','cusipNumber','TEXT','N','','','AND t.CUSIP_NUMBER = :cusipNumber',CURRENT_TIMESTAMP,'SD100116');
 
-
-CREATE TABLE "public"."user_preference"(
-user_id varchar(100) NOT NULL,
-view_id INTEGER NOT NULL,
-param_name varchar(100) NOT NULL,
-param_value varchar(100) NOT NULL,
-created_on timestamp NOT NULL,
-PRIMARY KEY (user_id,view_id,param_name) 
-);
