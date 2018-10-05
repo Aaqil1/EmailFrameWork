@@ -6,18 +6,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.PostConstruct;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import com.cantor.dataquery.api.config.CacheConfig;
-import com.cantor.dataquery.api.constants.AppConstants;
-import com.cantor.dataquery.api.dao.CPBDWDAO;
-import com.cantor.dataquery.api.dao.P3SybaseDAO;
-import com.cantor.dataquery.api.dao.P3SybaseSingleConDAO;
-import com.cantor.dataquery.api.dao.PortalDAO;
+import com.cantor.dataquery.api.dao.CommonsDAO;
+import com.cantor.dataquery.api.dao.DataQueryDAO;
 import com.cantor.dataquery.api.dao.domain.Params;
 import com.cantor.dataquery.api.dao.domain.UserPreference;
 import com.cantor.dataquery.api.dao.domain.View;
@@ -35,28 +30,10 @@ import lombok.extern.slf4j.Slf4j;
 public class DataQueryServiceImpl implements DataQueryService {
 
 	@Autowired
-	private PortalDAO portalDAO;
+	private CommonsDAO commonsDAO;
 
 	@Autowired
-	private CPBDWDAO cpbdwDAO;
-
-	@Autowired
-	private P3SybaseDAO p3SybaseDAO;
-
-	@Autowired
-	private P3SybaseSingleConDAO p3SybaseSingleConDAO;
-
-	private Map<String, String> validationMessages = new HashMap<String, String>();
-
-	@PostConstruct
-	public void init() {
-		validationMessages.put(AppConstants.DW_CLIENT_SUB_ACCOUNT, AppConstants.DW_CLIENT_SUB_ACCOUNT_MSG);
-		validationMessages.put(AppConstants.DW_BROKER_MAPPING, AppConstants.DW_BROKER_MAPPING_MSG);
-		validationMessages.put(AppConstants.P3_POSITION_QUERY, AppConstants.P3_POSITION_QUERY_MSG);
-		validationMessages.put(AppConstants.P3_CASH_JOURNALS_QUERY, AppConstants.P3_CASH_JOURNALS_QUERY_MSG);
-		validationMessages.put(AppConstants.P3_TRADE_QUERY, AppConstants.P3_TRADE_QUERY_MSG);
-
-	}
+	private DataQueryDAO dataQueryDAO;
 
 	@Cacheable(CacheConfig.VIEW_PARAMS_MAP)
 	@Override
@@ -64,10 +41,12 @@ public class DataQueryServiceImpl implements DataQueryService {
 		List<ViewParamDetailsMap> viewParamsMap = new ArrayList<ViewParamDetailsMap>();
 		log.info("Get VIEW_PARAMS_MAP -Service Call!");
 		try {
-			List<View> viewList = portalDAO.getAllViewsList();
-			List<Params> paramsList = portalDAO.getAllParamsList();
-
+			List<View> viewList = commonsDAO.getAllViewsList();
+			List<Params> paramsList = commonsDAO.getAllParamsList();
 			List<ParamDetails> paramDetails = null;
+			List<String> valueLookUp = null;
+			String defaultValue = "";
+
 			for (View view : viewList) {
 
 				String viewName = view.getViewName();
@@ -75,16 +54,8 @@ public class DataQueryServiceImpl implements DataQueryService {
 
 				for (Params params : paramsList) {
 					if (params.getViewId() == view.getViewId()) {
-						List<String> valueLookUp = null;
-						String defaultValue = "";
-						if (params.getParamName().equalsIgnoreCase(AppConstants.PARAM_FIRM_NBR)
-								|| params.getParamName().equalsIgnoreCase(AppConstants.PARAM_TRADE_DATE_START)
-								|| params.getParamName().equalsIgnoreCase(AppConstants.PARAM_TRADE_DATE_END)
-								|| params.getParamName().equalsIgnoreCase(AppConstants.PARAM_ENTRY_DATE_START)
-								|| params.getParamName().equalsIgnoreCase(AppConstants.PARAM_ENTRY_DATE_END)) {
-							defaultValue = cpbdwDAO.getDefaultValue(params.getDefaultValueSQL());
-							valueLookUp = cpbdwDAO.getValueLookup(params.getValueLookUpSQL());
-						}
+						defaultValue = commonsDAO.getDefaultValue(params.getDefaultValueSQL());
+						valueLookUp = commonsDAO.getValueLookup(params.getValueLookUpSQL());
 
 						paramDetails.add(new ParamDetails(params.getParamLabel(), params.getParamName(),
 								params.getParamType(), params.getIsMandatory(), defaultValue, valueLookUp));
@@ -109,22 +80,16 @@ public class DataQueryServiceImpl implements DataQueryService {
 	@Override
 	public Map<String, Object> getGridData(String viewName, Map<String, Object> paramsMap)
 			throws PortalServiceException {
-		log.info("Fetch Grid Data for View : {} -Service Call!", viewName);
+		log.info("Fetch Grid Data for the View : {} -Service Call!", viewName);
 		Map<String, Object> resultMap = new LinkedHashMap<String, Object>();
 
 		List<String> paramsFromUI = new ArrayList<String>(paramsMap.keySet());
 
 		if (DataQueryUtils.validateParams(viewName, paramsFromUI)) {
 			try {
-				log.info("Fetch View Object for View : {} -Service Call!", viewName);
-				View viewObject = portalDAO.getViewsObject(viewName);
-				log.info("Successfully Fetched View Object for View : {} -Service Call!", viewName);
+				View viewObject = commonsDAO.getViewObject(viewName);
 				String underlyingSQL = viewObject.getUnderlyingSQL();
-
-				log.info("Fetch Params List for View : {} -Service Call!", viewName);
-				List<Params> paramsList = portalDAO.getParamsList(viewName);
-				log.info("Successfully Fetched Params List for View : {} -Service Call!", viewName);
-
+				List<Params> paramsList = commonsDAO.getParamsList(viewName);
 				for (Params params : paramsList) {
 					if (paramsFromUI.contains(params.getParamName())) {
 						underlyingSQL = underlyingSQL + " " + params.getUnderlyingSQLFilter();
@@ -132,32 +97,24 @@ public class DataQueryServiceImpl implements DataQueryService {
 					}
 				}
 
-				if (viewName.equalsIgnoreCase(AppConstants.DW_CLIENT_SUB_ACCOUNT)) {
-					resultMap = cpbdwDAO.getClientSubAccount(underlyingSQL, paramsMap);
-				} else if (viewName.equalsIgnoreCase(AppConstants.DW_BROKER_MAPPING)) {
-					resultMap = cpbdwDAO.getBrokerMapping(underlyingSQL, paramsMap);
-				} else if (viewName.equalsIgnoreCase(AppConstants.P3_POSITION_QUERY)) {
-					resultMap = p3SybaseDAO.getP3Position(underlyingSQL, paramsMap);
-				} else if (viewName.equalsIgnoreCase(AppConstants.P3_CASH_JOURNALS_QUERY)) {
-					resultMap = p3SybaseDAO.getP3CashJournals(underlyingSQL, paramsMap);
-				} else if (viewName.equalsIgnoreCase(AppConstants.T0_POSITIONS_IN_PRIME)) {
-					resultMap = p3SybaseDAO.getT0PositionsInPrime(underlyingSQL, paramsMap);
-				}
-				log.info("Successfully Fetched Grid Data for View : {} -Service Call!", viewName);
+				resultMap = dataQueryDAO.getGridData(viewName, underlyingSQL, paramsMap);
+
+				log.info("Successfully Fetched Grid Data for the View : {} -Service Call!", viewName);
 			} catch (PortalDataException pdEx) {
-				log.error("PortalDataException occured while fetching data for the viewName : " + viewName);
+				log.error("PortalDataException occured while fetching data for the View : " + viewName);
 				throw new PortalServiceException(
-						"PortalDataException occured while fetching data for the viewName : " + viewName, pdEx);
+						"PortalDataException occured while fetching data for the View : " + viewName, pdEx);
 
 			} catch (Exception ex) {
-				log.error("Exception occured while fetching data for the viewName : " + viewName);
-				throw new PortalServiceException("Exception occured while fetching data for the viewName : " + viewName,
+				log.error("Exception occured while fetching data for the View : " + viewName + ex.getMessage());
+				throw new PortalServiceException("Exception occured while fetching data for the View : " + viewName,
 						ex);
 			}
 		} else {
-			log.error("PortalServiceException occured while validating parameters for the viewName : {} ! ValidationError : {}",
-					viewName, validationMessages.get(viewName));
-			throw new PortalServiceException(validationMessages.get(viewName));
+			log.error(
+					"PortalServiceException occured while validating parameters for the View : {} ! ValidationError : {}",
+					viewName, DataQueryUtils.validationMessages.get(viewName));
+			throw new PortalServiceException(DataQueryUtils.validationMessages.get(viewName));
 		}
 
 		return resultMap;
@@ -167,7 +124,7 @@ public class DataQueryServiceImpl implements DataQueryService {
 	@Override
 	public Map<String, Object> getTradeData(String viewName, Map<String, Object> paramsMap)
 			throws PortalServiceException {
-		log.info("Fetch Grid Data for View : {} -Service Call!", viewName);
+		log.info("Fetch grid data for the View : {} -Service Call!", viewName);
 		Map<String, Object> resultMap = new LinkedHashMap<String, Object>();
 
 		List<String> paramsFromUI = new ArrayList<String>(paramsMap.keySet());
@@ -176,27 +133,24 @@ public class DataQueryServiceImpl implements DataQueryService {
 
 			try {
 
-				log.info("Fetch View Object for View : {} -Service Call!", viewName);
-				View viewObject = portalDAO.getViewsObject(viewName);
-				log.info("Successfully Fetched View Object for View : {} -Service Call!", viewName);
-				log.info("Fetch Params List for View : {} -Service Call!", viewName);
-				List<Params> paramsList = portalDAO.getParamsList(viewName);
-				log.info("Successfully Fetched Params List for View : {} -Service Call!", viewName);
-				resultMap = p3SybaseSingleConDAO.getP3Trade(viewObject, paramsList, paramsMap);
-
+				View viewObject = commonsDAO.getViewObject(viewName);
+				List<Params> paramsList = commonsDAO.getParamsList(viewName);
+				resultMap = dataQueryDAO.getP3Trade(viewObject, paramsList, paramsMap);
+				log.info("Successfully fetched grid data for the View : {} -Service Call!", viewName);
 			} catch (PortalDataException pdEx) {
-				log.error("PortalDataException occured while fetching data for the viewName : " + viewName);
+				log.error("PortalDataException occured while fetching data for the View : " + viewName);
 				throw new PortalServiceException(pdEx.getMessage());
 
 			} catch (Exception ex) {
-				log.error("Exception occured while fetching data for the viewName : " + viewName);
+				log.error("Exception occured while fetching data for the View : " + viewName);
 				throw new PortalServiceException(ex.getMessage());
 
 			}
 		} else {
-			log.error("PortalServiceException occured while validating parameters for the viewName : {} ! ValidationError : {}",
-					viewName, validationMessages.get(viewName));
-			throw new PortalServiceException(validationMessages.get(viewName));
+			log.error(
+					"PortalServiceException occured while validating parameters for the View : {} ! ValidationError : {}",
+					viewName, DataQueryUtils.validationMessages.get(viewName));
+			throw new PortalServiceException(DataQueryUtils.validationMessages.get(viewName));
 		}
 		return resultMap;
 
@@ -207,9 +161,9 @@ public class DataQueryServiceImpl implements DataQueryService {
 		Map<String, List<UserPreference>> userPreferencesMap = new HashMap<String, List<UserPreference>>();
 		List<UserPreference> userPreferenceList = null;
 		try {
-			List<View> viewList = portalDAO.getAllViewsList();
+			List<View> viewList = commonsDAO.getAllViewsList();
 			log.info("Get User Preferences for the userId : {} -Service Call!", userId);
-			List<UserPreference> userPreferences = portalDAO.getUserPreferences(userId);
+			List<UserPreference> userPreferences = commonsDAO.getUserPreferences(userId);
 
 			for (View view : viewList) {
 				String viewName = view.getViewName();
@@ -222,7 +176,7 @@ public class DataQueryServiceImpl implements DataQueryService {
 				if (userPreferenceList.size() > 0)
 					userPreferencesMap.put(viewName, userPreferenceList);
 			}
-			log.info("Successfully Fetched User Preferences for the userId : {} -Service Call!", userId);
+			log.info("Successfully fetched User Preferences for the userId : {} -Service Call!", userId);
 		} catch (PortalDataException pdEx) {
 			log.error("PortalDataException occured while fetching User Preferences for the userId : " + userId);
 			throw new PortalServiceException(
@@ -239,12 +193,10 @@ public class DataQueryServiceImpl implements DataQueryService {
 	@Override
 	public void saveUserPreferences(String userId, String viewName, Map<String, Object> paramsMap)
 			throws PortalServiceException {
-		log.info("Fetch View Object for View : {} -Service Call!", viewName);
 		try {
-			View viewObject = portalDAO.getViewsObject(viewName);
-			log.info("Successfully Fetched View Object for View : {} -Service Call!", viewName);
+			View viewObject = commonsDAO.getViewObject(viewName);
 			log.info("Save User Preferences for the userId : {} -Service Call!", userId);
-			portalDAO.saveUserPreferences(userId, viewObject.getViewId(), paramsMap);
+			commonsDAO.saveUserPreferences(userId, viewObject.getViewId(), paramsMap);
 			log.info("Successfully Saved User Preferences for the userId : {} -Service Call!", userId);
 		} catch (PortalDataException pdEx) {
 			log.error("PortalDataException occured while saving User Preferences for the userId : " + userId);

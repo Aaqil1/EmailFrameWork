@@ -26,6 +26,10 @@ public class AppConstants {
 	public static final String PARAM_TRADE_DATE_END = "tradeDateEnd";
 	public static final String PARAM_ACCOUNT_NBR = "accountNbr";
 	public static final String PARAM_CUSIP_NUMBER = "cusipNumber";
+	
+	// Result Map Keys
+	public static final String COLUMN_DEFS = "columnDefs";
+	public static final String ROW_DATA = "rowData";
 
 	// Validation Messgaes
 	public static final String DW_CLIENT_SUB_ACCOUNT_MSG = "clientFundNbr is mandatory field!";

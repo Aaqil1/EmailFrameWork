@@ -1,15 +1,44 @@
 package com.cantor.dataquery.api.dao.domain;
 
+import javax.persistence.Column;
+
 public class BrokerMapping {
+	@Column(name = "FundAccount")
 	private String fundAccount;
+	@Column(name = "NAME")
 	private String name;
+	@Column(name = "CounterpartyNickname")
 	private String counterpartyNickname;
+	@Column(name = "AccountNumber")
 	private String accountNumber;
+	@Column(name = "CounterpartyName")
 	private String counterpartyName;
+	@Column(name = "DTCCode")
 	private String dtcCode;
+	@Column(name = "NSCCSymbol")
 	private String nsccsymbol;
+	@Column(name = "CounterpartyId")
 	private int counterpartyId;
+	@Column(name = "ID")
 	private int id;
+
+	public BrokerMapping() {
+		super();
+	}
+
+	public BrokerMapping(String fundAccount, String name, String counterpartyNickname, String accountNumber,
+			String counterpartyName, String dtcCode, String nsccsymbol, int counterpartyId, int id) {
+		super();
+		this.fundAccount = fundAccount;
+		this.name = name;
+		this.counterpartyNickname = counterpartyNickname;
+		this.accountNumber = accountNumber;
+		this.counterpartyName = counterpartyName;
+		this.dtcCode = dtcCode;
+		this.nsccsymbol = nsccsymbol;
+		this.counterpartyId = counterpartyId;
+		this.id = id;
+	}
 
 	public String getFundAccount() {
 		return fundAccount;

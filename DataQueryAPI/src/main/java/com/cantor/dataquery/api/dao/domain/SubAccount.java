@@ -2,16 +2,43 @@ package com.cantor.dataquery.api.dao.domain;
 
 import java.util.Date;
 
+import javax.persistence.Column;
+
 public class SubAccount {
 
+	@Column(name = "NAME")
 	private String name;
+	@Column(name = "ACCT_NBR")
 	private String acctNbr;
+	@Column(name = "GSEC_CLIENT_NBR")
 	private String gsecClientNbr;
+	@Column(name = "SHORT_NAME")
 	private String shortName;
+	@Column(name = "SBS_MARGIN")
 	private String sbsMargin;
+	@Column(name = "DVP")
 	private String dvp;
+	@Column(name = "DATE_OPENED")
 	private Date dateOpened;
+	@Column(name = "DATE_CLOSED")
 	private Date dateClosed;
+
+	public SubAccount() {
+		super();
+	}
+
+	public SubAccount(String name, String acctNbr, String gsecClientNbr, String shortName, String sbsMargin, String dvp,
+			Date dateOpened, Date dateClosed) {
+		super();
+		this.name = name;
+		this.acctNbr = acctNbr;
+		this.gsecClientNbr = gsecClientNbr;
+		this.shortName = shortName;
+		this.sbsMargin = sbsMargin;
+		this.dvp = dvp;
+		this.dateOpened = dateOpened;
+		this.dateClosed = dateClosed;
+	}
 
 	public String getName() {
 		return name;

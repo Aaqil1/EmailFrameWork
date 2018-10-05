@@ -1,9 +1,26 @@
 package com.cantor.dataquery.api.dao.domain;
 
+import javax.persistence.Column;
+
 public class UserPreference {
+
+	@Column(name = "VIEW_NAME")
 	private String viewName;
+	@Column(name = "PARAM_NAME")
 	private String paramName;
+	@Column(name = "PARAM_VALUE")
 	private String paramValue;
+
+	public UserPreference() {
+		super();
+	}
+
+	public UserPreference(String viewName, String paramName, String paramValue) {
+		super();
+		this.viewName = viewName;
+		this.paramName = paramName;
+		this.paramValue = paramValue;
+	}
 
 	public String getViewName() {
 		return viewName;

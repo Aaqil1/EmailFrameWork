@@ -1,31 +1,97 @@
 package com.cantor.dataquery.api.dao.domain;
 
+import java.sql.Date;
+
+import javax.persistence.Column;
+
 public class P3Trade {
+	@Column(name = "Cancel")
 	private String cancel;
+	@Column(name = "Acct")
 	private String accountNbr;
+	@Column(name = "Cusip")
 	private String cusipNumber;
+	@Column(name = "B/S")
 	private String buySell;
+	@Column(name = "Mkt")
 	private String market;
+	@Column(name = "Trd#")
 	private String tradeNbr;
-	private String tradeDate;
-	private String settleDate;
-	private String entryDate;
+	@Column(name = "TrdDt")
+	private Date tradeDate;
+	@Column(name = "StlDt")
+	private Date settleDate;
+	@Column(name = "EntryDt")
+	private Date entryDate;
+	@Column(name = "Qty")
 	private String quantity;
+	@Column(name = "Principal")
 	private String principalAmt;
+	@Column(name = "Interest")
 	private String tradeInterest;
+	@Column(name = "Net")
 	private String netAmount;
+	@Column(name = "Price")
 	private String price;
+	@Column(name = "Factor")
 	private String factor;
+	@Column(name = "CouponYield")
 	private String couponYield;
-	private String factorDate;
+	@Column(name = "FactorDt")
+	private Date factorDate;
+	@Column(name = "Trailer")
 	private String trailer;
+	@Column(name = "OrigTradeNbr")
 	private String origTradeNbr;
+	@Column(name = "Contra")
 	private String contra;
+	@Column(name = "FrontAcct")
 	private String frontAccount;
-	private String uderId;
+	@Column(name = "UserID")
+	private String userId;
+	@Column(name = "Entered By")
 	private String enteredBy;
+	@Column(name = "RR")
 	private String rr;
+	@Column(name = "CCY")
 	private String currency;
+
+	public P3Trade() {
+		super();
+	}
+
+	public P3Trade(String cancel, String accountNbr, String cusipNumber, String buySell, String market, String tradeNbr,
+			Date tradeDate, Date settleDate, Date entryDate, String quantity, String principalAmt, String tradeInterest,
+			String netAmount, String price, String factor, String couponYield, Date factorDate, String trailer,
+			String origTradeNbr, String contra, String frontAccount, String userId, String enteredBy, String rr,
+			String currency) {
+		super();
+		this.cancel = cancel;
+		this.accountNbr = accountNbr;
+		this.cusipNumber = cusipNumber;
+		this.buySell = buySell;
+		this.market = market;
+		this.tradeNbr = tradeNbr;
+		this.tradeDate = tradeDate;
+		this.settleDate = settleDate;
+		this.entryDate = entryDate;
+		this.quantity = quantity;
+		this.principalAmt = principalAmt;
+		this.tradeInterest = tradeInterest;
+		this.netAmount = netAmount;
+		this.price = price;
+		this.factor = factor;
+		this.couponYield = couponYield;
+		this.factorDate = factorDate;
+		this.trailer = trailer;
+		this.origTradeNbr = origTradeNbr;
+		this.contra = contra;
+		this.frontAccount = frontAccount;
+		this.userId = userId;
+		this.enteredBy = enteredBy;
+		this.rr = rr;
+		this.currency = currency;
+	}
 
 	public String getCancel() {
 		return cancel;
@@ -75,27 +141,27 @@ public class P3Trade {
 		this.tradeNbr = tradeNbr;
 	}
 
-	public String getTradeDate() {
+	public Date getTradeDate() {
 		return tradeDate;
 	}
 
-	public void setTradeDate(String tradeDate) {
+	public void setTradeDate(Date tradeDate) {
 		this.tradeDate = tradeDate;
 	}
 
-	public String getSettleDate() {
+	public Date getSettleDate() {
 		return settleDate;
 	}
 
-	public void setSettleDate(String settleDate) {
+	public void setSettleDate(Date settleDate) {
 		this.settleDate = settleDate;
 	}
 
-	public String getEntryDate() {
+	public Date getEntryDate() {
 		return entryDate;
 	}
 
-	public void setEntryDate(String entryDate) {
+	public void setEntryDate(Date entryDate) {
 		this.entryDate = entryDate;
 	}
 
@@ -155,11 +221,11 @@ public class P3Trade {
 		this.couponYield = couponYield;
 	}
 
-	public String getFactorDate() {
+	public Date getFactorDate() {
 		return factorDate;
 	}
 
-	public void setFactorDate(String factorDate) {
+	public void setFactorDate(Date factorDate) {
 		this.factorDate = factorDate;
 	}
 
@@ -195,12 +261,12 @@ public class P3Trade {
 		this.frontAccount = frontAccount;
 	}
 
-	public String getUderId() {
-		return uderId;
+	public String getUserId() {
+		return userId;
 	}
 
-	public void setUderId(String uderId) {
-		this.uderId = uderId;
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 	public String getEnteredBy() {

@@ -1,13 +1,36 @@
 package com.cantor.dataquery.api.dao.domain;
 
+import javax.persistence.Column;
+
 public class P3Position {
 
+	@Column(name = "ACCT_NBR")
 	private String accountNumber;
+	@Column(name = "CUSIP_NUMBER")
 	private String cusipNumber;
+	@Column(name = "ACCT_TYPE")
 	private String accountType;
+	@Column(name = "TradeDateQuantity")
 	private String tradeDateQuantity;
+	@Column(name = "SettleDateQuantity")
 	private String settleDateQuantity;
+	@Column(name = "Currency")
 	private String currency;
+
+	public P3Position() {
+		super();
+	}
+
+	public P3Position(String accountNumber, String cusipNumber, String accountType, String tradeDateQuantity,
+			String settleDateQuantity, String currency) {
+		super();
+		this.accountNumber = accountNumber;
+		this.cusipNumber = cusipNumber;
+		this.accountType = accountType;
+		this.tradeDateQuantity = tradeDateQuantity;
+		this.settleDateQuantity = settleDateQuantity;
+		this.currency = currency;
+	}
 
 	public String getAccountNumber() {
 		return accountNumber;

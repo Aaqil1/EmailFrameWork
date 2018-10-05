@@ -34,7 +34,7 @@ targetCompatibility = 1.8
 dependencies {
     compile("org.springframework.boot:spring-boot-starter-web")    
     compile("org.springframework.boot:spring-boot-starter-json")
-    compile("org.springframework.boot:spring-boot-starter-jdbc")
+    compile("org.springframework.boot:spring-boot-starter-jdbc")    
     compile("org.springframework.boot:spring-boot-configuration-processor")
     // tag::actuator[]
     compile("org.springframework.boot:spring-boot-starter-actuator")
@@ -49,7 +49,10 @@ dependencies {
     // Other dependencies		
 	compile("org.projectlombok:lombok:${lombokVersion}") 
 	compile("org.springframework:spring-context-support:${springVersion}") 
+	compile("javax.persistence:javax.persistence-api:2.2")
 	compile("com.google.guava:guava:${guavaVersion}")  
+	compile("org.apache.commons:commons-lang3:${commonsLang3Version}")
+	compile("commons-io:commons-io:${commonsIoVersion}")
     runtime("org.postgresql:postgresql:${postgresqlVesrion}")
     runtime("com.microsoft.sqlserver:mssql-jdbc:${msSqlJdbcVersion}")
     runtime("com.sybase:jconn4:${sybaseJConnectVersion}")

@@ -55,7 +55,7 @@ CURRENT_TIMESTAMP,'SD100116');
 
 INSERT INTO "public"."view" (view_name,underlying_sql,created_on,created_by) 
 VALUES ('P3 Trade Query',
-'SELECT t.Cancel, t.ACCT_NBR AS ''Acct'', t.CUSIP_NUMBER AS ''Cusip'', t.BUY_SELL AS ''B/S'', t.MARKET AS ''Mkt'', t.TRAN_NBR AS ''Trd #'', t.TRADE_FULL_DATE AS ''Trd Dt'', t.SETTLE_FULL_DATE AS ''Stl Dt'',t.ENTRY_DATE AS ''Entry Dt'', t.QUANTITY AS ''Qty'', t.PRINCIPAL_AMOUNT AS ''Principal'', t.TRADE_INTEREST AS ''Interest'', t.NET_AMOUNT AS ''Net'', t.PRICE AS ''Price'', t.FACTOR AS ''Factor'', t.COUPON_EQUIV_YIELD AS ''Coupon Yield'',t.FACTOR_DATE AS ''Factor Dt'', t.TRAILER AS ''Trailer'', t.ORIGINAL_TRADE_NBR AS ''Orig Trade Nbr'', t.CONTRA_ACCT_NBR_1 AS ''Contra'', t.FRONT_ACCT_NBR AS ''Front Acct'', t.USERID AS ''UserID'', t.ENTERED_BY AS ''Entered By'',t.RR, t.CCURRENCY AS ''CCY'' FROM #tmpN t',
+'SELECT t.Cancel, t.ACCT_NBR AS ''Acct'', t.CUSIP_NUMBER AS ''Cusip'', t.BUY_SELL AS ''B/S'', t.MARKET AS ''Mkt'', t.TRAN_NBR AS ''Trd#'', t.TRADE_FULL_DATE AS ''TrdDt'', t.SETTLE_FULL_DATE AS ''StlDt'',t.ENTRY_DATE AS ''EntryDt'', t.QUANTITY AS ''Qty'', t.PRINCIPAL_AMOUNT AS ''Principal'', t.TRADE_INTEREST AS ''Interest'', t.NET_AMOUNT AS ''Net'', t.PRICE AS ''Price'', t.FACTOR AS ''Factor'', t.COUPON_EQUIV_YIELD AS ''CouponYield'',t.FACTOR_DATE AS ''FactorDt'', t.TRAILER AS ''Trailer'', t.ORIGINAL_TRADE_NBR AS ''OrigTradeNbr'', t.CONTRA_ACCT_NBR_1 AS ''Contra'', t.FRONT_ACCT_NBR AS ''FrontAcct'', t.USERID AS ''UserID'', t.ENTERED_BY AS ''EnteredBy'',t.RR, t.CCURRENCY AS ''CCY'' FROM #tmpN t',
 CURRENT_TIMESTAMP,'SD100116');
 
 INSERT INTO "public"."view" (view_name,underlying_sql,created_on,created_by) 
@@ -84,7 +84,7 @@ INSERT INTO "public"."params" (view_id,param_label,param_name,param_type,is_mand
 VALUES (4,'Firm Number','firmNbr','TEXT','Y','SELECT ''35''','SELECT firmNbr FROM(VALUES(''31''),(''32''),(''35''))AS STATIC (firmNbr)','',CURRENT_TIMESTAMP,'SD100116');
 
 INSERT INTO "public"."params" (view_id,param_label,param_name,param_type,is_mandatory,default_value_sql,value_lookup_sql,underlying_sql_filter,created_on,created_by) 
-VALUES (4,'Entry Date Start','entryDateStart','DATE','Y','select CONVERT(DATE,KNOW_DATE) from CPB_DW_PROD..REPORT_BUSINESS_DATES WHERE PERIOD=''DAILY'' and STATUS=''PREV''','','AND ENTRY_FULL_DATE >=:entryDateStart',CURRENT_TIMESTAMP,'SD100116');
+VALUES (4,'Entry Date Start','entryDateStart','DATE','Y','select CONVERT(DATE,KNOW_DATE) from CPB_DW_PROD..REPORT_BUSINESS_DATES WHERE PERIOD=''DAILY'' and STATUS=''PREV'' ORDER BY KNOW_DATE DESC','','AND ENTRY_FULL_DATE >=:entryDateStart',CURRENT_TIMESTAMP,'SD100116');
 
 INSERT INTO "public"."params" (view_id,param_label,param_name,param_type,is_mandatory,default_value_sql,value_lookup_sql,underlying_sql_filter,created_on,created_by) 
 VALUES (4,'Entry Date End','entryDateEnd','DATE','Y','select CONVERT(DATE,KNOW_DATE) from CPB_DW_PROD..REPORT_BUSINESS_DATES WHERE PERIOD=''DAILY'' and STATUS=''CURR''','','AND ENTRY_FULL_DATE <=:entryDateEnd',CURRENT_TIMESTAMP,'SD100116');
@@ -99,13 +99,13 @@ INSERT INTO "public"."params" (view_id,param_label,param_name,param_type,is_mand
 VALUES (5,'Firm Number','firmNbr','TEXT','Y','SELECT ''35''','SELECT firmNbr FROM(VALUES(''31''),(''32''),(''35''))AS STATIC (firmNbr)','',CURRENT_TIMESTAMP,'SD100116');
 
 INSERT INTO "public"."params" (view_id,param_label,param_name,param_type,is_mandatory,default_value_sql,value_lookup_sql,underlying_sql_filter,created_on,created_by) 
-VALUES (5,'Trade Date Start','tradeDateStart','DATE','N','select CONVERT(DATE,KNOW_DATE) from CPB_DW_PROD..REPORT_BUSINESS_DATES WHERE PERIOD=''DAILY'' and STATUS=''PREV''','','AND t.TRADE_FULL_DATE >= :tradeDateStart',CURRENT_TIMESTAMP,'SD100116');
+VALUES (5,'Trade Date Start','tradeDateStart','DATE','N','select CONVERT(DATE,KNOW_DATE) from CPB_DW_PROD..REPORT_BUSINESS_DATES WHERE PERIOD=''DAILY'' and STATUS=''PREV'' ORDER BY KNOW_DATE DESC','','AND t.TRADE_FULL_DATE >= :tradeDateStart',CURRENT_TIMESTAMP,'SD100116');
 
 INSERT INTO "public"."params" (view_id,param_label,param_name,param_type,is_mandatory,default_value_sql,value_lookup_sql,underlying_sql_filter,created_on,created_by) 
 VALUES (5,'Trade Date End','tradeDateEnd','DATE','N','select CONVERT(DATE,KNOW_DATE) from CPB_DW_PROD..REPORT_BUSINESS_DATES WHERE PERIOD=''DAILY'' and STATUS=''CURR''','','AND t.TRADE_FULL_DATE<= :tradeDateEnd',CURRENT_TIMESTAMP,'SD100116');
 
 INSERT INTO "public"."params" (view_id,param_label,param_name,param_type,is_mandatory,default_value_sql,value_lookup_sql,underlying_sql_filter,created_on,created_by) 
-VALUES (5,'Entry Date Start','entryDateStart','DATE','N','select CONVERT(DATE,KNOW_DATE) from CPB_DW_PROD..REPORT_BUSINESS_DATES WHERE PERIOD=''DAILY'' and STATUS=''PREV''','','AND t.ENTRY_DATE  >= :entryDateStart',CURRENT_TIMESTAMP,'SD100116');
+VALUES (5,'Entry Date Start','entryDateStart','DATE','N','select CONVERT(DATE,KNOW_DATE) from CPB_DW_PROD..REPORT_BUSINESS_DATES WHERE PERIOD=''DAILY'' and STATUS=''PREV'' ORDER BY KNOW_DATE DESC','','AND t.ENTRY_DATE  >= :entryDateStart',CURRENT_TIMESTAMP,'SD100116');
  
 INSERT INTO "public"."params" (view_id,param_label,param_name,param_type,is_mandatory,default_value_sql,value_lookup_sql,underlying_sql_filter,created_on,created_by) 
 VALUES (5,'Entry Date End','entryDateEnd','DATE','N','select CONVERT(DATE,KNOW_DATE) from CPB_DW_PROD..REPORT_BUSINESS_DATES WHERE PERIOD=''DAILY'' and STATUS=''CURR''','','AND t.ENTRY_DATE<= :entryDateEnd',CURRENT_TIMESTAMP,'SD100116');
