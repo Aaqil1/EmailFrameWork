@@ -14,7 +14,7 @@ public class AppConstants {
 	public static final String P3_POSITION_QUERY = "P3 Position Query";
 	public static final String P3_CASH_JOURNALS_QUERY = "P3 Cash Journals";
 	public static final String P3_TRADE_QUERY = "P3 Trade Query";
-	public static final String T0_POSITIONS_IN_PRIME = "T-0 Positions in Prime";
+	public static final String T0_POSITIONS_IN_PRIME = "Verition - T-0 Positions in Prime";
 
 	// SQL Params
 	public static final String PARAM_CLIENT_FUND_NBR = "clientFundNbr";

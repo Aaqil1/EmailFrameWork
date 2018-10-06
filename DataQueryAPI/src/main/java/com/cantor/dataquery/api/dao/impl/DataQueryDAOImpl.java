@@ -53,6 +53,7 @@ public class DataQueryDAOImpl implements DataQueryDAO {
 		log.info("Fetch Grid Data for the View : {} -DAO Call!", viewName);
 		try {
 			queryToExecute = DataQueryUtils.replaceParamsInSQL(underlyingSQL, paramsMap);
+			log.info("Execute SQL : {} -DAO Call!", queryToExecute);
 
 			if (viewName.equalsIgnoreCase(AppConstants.DW_CLIENT_SUB_ACCOUNT)) {
 				columnDefs = DataQueryUtils.getColumnDefs(SubAccount.class);
