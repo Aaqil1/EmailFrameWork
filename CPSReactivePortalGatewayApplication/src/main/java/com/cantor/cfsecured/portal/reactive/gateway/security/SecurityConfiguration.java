@@ -59,7 +59,7 @@ public class SecurityConfiguration {
 	  			.securityContextRepository(new WebSessionServerSecurityContextRepository())
 	  			.and()
 	  		.logout()
-	  			.requiresLogout(ServerWebExchangeMatchers.pathMatchers(HttpMethod.GET, "/portal-core/auth/logout"))
+	  			.requiresLogout(ServerWebExchangeMatchers.pathMatchers(HttpMethod.POST, "/portal-core/auth/logout"))
 	  			.and()
 	  		.httpBasic().disable()
 	  		.addFilterAt(new AuthenticationHeadersWebFilter(), SecurityWebFiltersOrder.LAST)
