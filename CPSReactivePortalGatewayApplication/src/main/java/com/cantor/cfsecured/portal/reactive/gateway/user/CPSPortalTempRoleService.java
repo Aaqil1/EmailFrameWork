@@ -22,7 +22,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class CPSPortalTempRoleService {
 
-	private static final String userQuery = "SELECT role_name FROM user_role_mapping where  user_account_name = ? OR user_account_name='*'";
+	private static final String userQuery = "SELECT role_name FROM user_role_mapping where  lower(user_account_name) = ? OR user_account_name = '*'";
 	private static final String ADGroupQuery = "SELECT role_name FROM user_ad_group_role_mapping where ad_group_name IN (:grps)";
 	
 	@Autowired
