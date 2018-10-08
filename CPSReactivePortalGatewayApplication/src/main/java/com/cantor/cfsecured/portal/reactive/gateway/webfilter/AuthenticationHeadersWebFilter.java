@@ -31,9 +31,11 @@ public class AuthenticationHeadersWebFilter implements WebFilter {
 	@Override
 	public Mono<Void> filter(ServerWebExchange serverWebExchange, WebFilterChain webFilterChain) {
 
-		log.debug("AuthenticationHeadersWebFilter = {} {}",
+		if(log.isDebugEnabled()) {
+			log.debug("AuthenticationHeadersWebFilter = {} {}",
 				serverWebExchange.getRequest().getURI().toString(),
 				serverWebExchange.getRequest().getHeaders().get(CPSPortalConstants.Header_RequestId));
+		}
 		
 		ServerHttpRequest.Builder mutate = serverWebExchange.getRequest().mutate();
 
@@ -43,7 +45,7 @@ public class AuthenticationHeadersWebFilter implements WebFilter {
 								//UUID.randomUUID() is probably overkill?
 							new AnonymousAuthenticationToken(UUID.randomUUID().toString(),anon,anon.getAuthorities())
 				)).map(principal -> {
-			log.debug("Mapping Principal...{}",principal);
+			log.debug("Mapping Principal...{}", principal);
 			if (principal instanceof Authentication) {
 	            Authentication authentication = (Authentication) principal;
 	            Object principal1 = authentication.getPrincipal();
@@ -67,7 +69,7 @@ public class AuthenticationHeadersWebFilter implements WebFilter {
 	            	log.error("Principal not a CPSPortalUser!  Setting {} only = {}",CPSPortalConstants.Header_LoginId, user.getUsername());
 	            	mutate.header(CPSPortalConstants.Header_LoginId, headerify(user.getUsername()));
 	            } else {
-	            	log.error("No clue what this Authentication is.  Continuing. {}",principal1);
+	            	log.error("No clue what this Authentication is.  Continuing. {}", principal1);
 	            }
 	            log.debug("Done adding headers");
 	        }
