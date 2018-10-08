@@ -7,9 +7,12 @@ import com.cantor.dataquery.api.dao.domain.Params;
 import com.cantor.dataquery.api.dao.domain.View;
 import com.cantor.dataquery.api.exception.PortalDataException;
 
-public interface P3SybaseSingleConDAO {
+public interface DataQueryDAO {
 
-	public Map<String, Object> getP3Trade(View viewObject, List<Params> paramsList, Map<String, Object> paramsMap)
+	public Map<String, Object> getGridData(String viewName, String underlyingSQL, Map<String, Object> paramsMap)
+			throws PortalDataException;
+
+	Map<String, Object> getP3Trade(View viewObject, List<Params> paramsList, Map<String, Object> paramsMap)
 			throws PortalDataException;
 
 }

@@ -8,15 +8,19 @@ import com.cantor.dataquery.api.dao.domain.UserPreference;
 import com.cantor.dataquery.api.dao.domain.View;
 import com.cantor.dataquery.api.exception.PortalDataException;
 
-public interface PortalDAO {
+public interface CommonsDAO {
 
 	public List<View> getAllViewsList() throws PortalDataException;
 
-	public View getViewsObject(String viewName) throws PortalDataException;
+	public View getViewObject(String viewName) throws PortalDataException;
 
 	public List<Params> getAllParamsList() throws PortalDataException;
 
 	public List<Params> getParamsList(String viewName) throws PortalDataException;
+
+	public String getDefaultValue(String defaultValueSQL) throws PortalDataException;
+
+	public List<String> getValueLookup(String valueLookupSQL) throws PortalDataException;
 
 	public List<UserPreference> getUserPreferences(String userId) throws PortalDataException;
 

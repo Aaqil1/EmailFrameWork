@@ -14,27 +14,88 @@ import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.springframework.stereotype.Repository;
 
 import com.cantor.dataquery.api.constants.AppConstants;
-import com.cantor.dataquery.api.dao.P3SybaseSingleConDAO;
+import com.cantor.dataquery.api.dao.DataQueryDAO;
+import com.cantor.dataquery.api.dao.domain.BrokerMapping;
+import com.cantor.dataquery.api.dao.domain.P3CashJournals;
+import com.cantor.dataquery.api.dao.domain.P3Position;
+import com.cantor.dataquery.api.dao.domain.P3Trade;
 import com.cantor.dataquery.api.dao.domain.Params;
+import com.cantor.dataquery.api.dao.domain.SubAccount;
+import com.cantor.dataquery.api.dao.domain.T0PositionsInPrime;
 import com.cantor.dataquery.api.dao.domain.View;
-import com.cantor.dataquery.api.dao.mapper.P3TradeRSExtractor;
 import com.cantor.dataquery.api.exception.PortalDataException;
+import com.cantor.dataquery.api.utils.ColumnRowMapper;
 import com.cantor.dataquery.api.utils.DataQueryUtils;
+import com.cantor.dataquery.api.vo.SQLMetaData;
 
 import lombok.extern.slf4j.Slf4j;
 
-@Repository("p3SybaseSingleConDAO")
+@Repository("dataQueryDAO")
 @Slf4j
-public class P3SybaseSingleConDAOImpl implements P3SybaseSingleConDAO {
+public class DataQueryDAOImpl implements DataQueryDAO {
+
+	@Autowired
+	@Qualifier("jdbcTemplateCPBDW")
+	protected JdbcTemplate jdbcTemplateCPBDW;
 
 	@Autowired
 	@Qualifier("jdbcTemplateP3Sybase")
 	protected JdbcTemplate jdbcTemplateP3Sybase;
 
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	@Override
+	public Map<String, Object> getGridData(String viewName, String underlyingSQL, Map<String, Object> paramsMap)
+			throws PortalDataException {
+		String queryToExecute = null;
+		Map<String, Object> resultMap = new LinkedHashMap<String, Object>();
+		List<SQLMetaData> columnDefs = new ArrayList<SQLMetaData>();
+		List<Object> rowData = new ArrayList<Object>();
+		log.info("Fetch Grid Data for the View : {} -DAO Call!", viewName);
+		try {
+			queryToExecute = DataQueryUtils.replaceParamsInSQL(underlyingSQL, paramsMap);
+			log.info("Execute SQL : {} -DAO Call!", queryToExecute);
+
+			if (viewName.equalsIgnoreCase(AppConstants.DW_CLIENT_SUB_ACCOUNT)) {
+				columnDefs = DataQueryUtils.getColumnDefs(SubAccount.class);
+				rowData = jdbcTemplateCPBDW.query(queryToExecute, new ColumnRowMapper(SubAccount.class, true));
+			} else if (viewName.equalsIgnoreCase(AppConstants.DW_BROKER_MAPPING)) {
+				columnDefs = DataQueryUtils.getColumnDefs(BrokerMapping.class);
+				rowData = jdbcTemplateCPBDW.query(queryToExecute, new ColumnRowMapper(BrokerMapping.class, true));
+			} else if (viewName.equalsIgnoreCase(AppConstants.P3_POSITION_QUERY)) {
+				columnDefs = DataQueryUtils.getColumnDefs(P3Position.class);
+				rowData = jdbcTemplateP3Sybase.query(queryToExecute, new ColumnRowMapper(P3Position.class, true));
+			} else if (viewName.equalsIgnoreCase(AppConstants.P3_CASH_JOURNALS_QUERY)) {
+				columnDefs = DataQueryUtils.getColumnDefs(P3CashJournals.class);
+				rowData = jdbcTemplateP3Sybase.query(queryToExecute, new ColumnRowMapper(P3CashJournals.class, true));
+			} else if (viewName.equalsIgnoreCase(AppConstants.T0_POSITIONS_IN_PRIME)) {
+				columnDefs = DataQueryUtils.getColumnDefs(T0PositionsInPrime.class);
+				rowData = jdbcTemplateP3Sybase.query(queryToExecute,
+						new ColumnRowMapper(T0PositionsInPrime.class, true));
+			}
+			log.info("Successfully fetched Grid Data for the View : {} -DAO Call!", viewName);
+			log.info("Size of the resultSet is {} -DAO Call!", rowData.size());
+			resultMap.put(AppConstants.COLUMN_DEFS, columnDefs);
+			resultMap.put(AppConstants.ROW_DATA, rowData);
+		} catch (DataAccessException daEx) {
+			log.error("DataAccessException occurred while fetching data for {} ! " + daEx.getMessage(), viewName);
+			throw new PortalDataException("DataAccessException occurred while fetching data for " + viewName + " !",
+					daEx);
+
+		} catch (Exception ex) {
+			log.error("Exception occurred while fetching data for {} ! " + ex.getMessage(), viewName);
+			throw new PortalDataException("Exception occurred while fetching data for " + viewName + " !", ex);
+
+		}
+
+		return resultMap;
+	}
+
 	@Override
 	public Map<String, Object> getP3Trade(View viewObject, List<Params> paramsList, Map<String, Object> paramsMap)
 			throws PortalDataException {
 		Map<String, Object> resultMap = new LinkedHashMap<String, Object>();
+		List<SQLMetaData> columnDefs = new ArrayList<SQLMetaData>();
+		List<P3Trade> rowData = new ArrayList<P3Trade>();
 
 		SingleConnectionDataSource scds = null;
 		try {
@@ -79,8 +140,12 @@ public class P3SybaseSingleConDAOImpl implements P3SybaseSingleConDAO {
 			log.info("Successfully executed SQL -DAO Call!");
 
 			log.info("Exceuting : {} -DAO Call!", underlyingSQL);
-			resultMap = jdbcTemplateP3SybaseSC.query(underlyingSQL, new P3TradeRSExtractor());
+			columnDefs = DataQueryUtils.getColumnDefs(P3Trade.class);
+			rowData = jdbcTemplateP3SybaseSC.query(underlyingSQL, new ColumnRowMapper<P3Trade>(P3Trade.class, true));
 			log.info("Successfully executed SQL -DAO Call!");
+			log.info("Size of the resultSet is {} -DAO Call!", rowData.size());
+			resultMap.put(AppConstants.COLUMN_DEFS, columnDefs);
+			resultMap.put(AppConstants.ROW_DATA, rowData);		
 
 			log.info("Exceuting : {} -DAO Call!", processSQL4);
 			jdbcTemplateP3SybaseSC.update(processSQL4);

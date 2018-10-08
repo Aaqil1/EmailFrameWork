@@ -1,27 +1,80 @@
 package com.cantor.dataquery.api.dao.domain;
 
+import javax.persistence.Column;
+
 public class P3CashJournals {
 
+	@Column(name = "ACCT_NBR")
 	private String accountNbr;
+	@Column(name = "CCURRENCY")
 	private String currency;
+	@Column(name = "SOURCE_PROGRAM")
 	private String sourceProgram;
+	@Column(name = "DIVIDEND_CUSIP_NUMBER")
 	private String dividendCusipNumber;
+	@Column(name = "DESCRIPTION")
 	private String description;
+	@Column(name = "AMOUNT")
 	private String amount;
+	@Column(name = "ACCT_TYPE")
 	private String accountType;
+	@Column(name = "ENTRY_DATE")
 	private String entryDate;
+	@Column(name = "SEQ_NBR")
 	private String seqNbr;
+	@Column(name = "TRADE_DATE")
 	private String tradeDate;
+	@Column(name = "TRADE_NBR")
 	private String tradeNbr;
+	@Column(name = "REC_TYPE")
 	private String recType;
+	@Column(name = "ENTRY_TYPE")
 	private String entryType;
+	@Column(name = "USERID")
 	private String userId;
+	@Column(name = "TERMINAL_ID")
 	private String terminalId;
+	@Column(name = "ENT_DATE")
 	private String entDate;
+	@Column(name = "DIVTAX_TYPE")
 	private String divtaxType;
+	@Column(name = "WIHTAX_IND")
 	private String wihtaxInd;
+	@Column(name = "MERGE_ENTRY")
 	private String mergeEntry;
+	@Column(name = "HOLD_FLAG")
 	private String holdFlag;
+
+	public P3CashJournals() {
+		super();
+	}
+
+	public P3CashJournals(String accountNbr, String currency, String sourceProgram, String dividendCusipNumber,
+			String description, String amount, String accountType, String entryDate, String seqNbr, String tradeDate,
+			String tradeNbr, String recType, String entryType, String userId, String terminalId, String entDate,
+			String divtaxType, String wihtaxInd, String mergeEntry, String holdFlag) {
+		super();
+		this.accountNbr = accountNbr;
+		this.currency = currency;
+		this.sourceProgram = sourceProgram;
+		this.dividendCusipNumber = dividendCusipNumber;
+		this.description = description;
+		this.amount = amount;
+		this.accountType = accountType;
+		this.entryDate = entryDate;
+		this.seqNbr = seqNbr;
+		this.tradeDate = tradeDate;
+		this.tradeNbr = tradeNbr;
+		this.recType = recType;
+		this.entryType = entryType;
+		this.userId = userId;
+		this.terminalId = terminalId;
+		this.entDate = entDate;
+		this.divtaxType = divtaxType;
+		this.wihtaxInd = wihtaxInd;
+		this.mergeEntry = mergeEntry;
+		this.holdFlag = holdFlag;
+	}
 
 	public String getAccountNbr() {
 		return accountNbr;

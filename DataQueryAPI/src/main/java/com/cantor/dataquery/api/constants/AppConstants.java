@@ -14,7 +14,7 @@ public class AppConstants {
 	public static final String P3_POSITION_QUERY = "P3 Position Query";
 	public static final String P3_CASH_JOURNALS_QUERY = "P3 Cash Journals";
 	public static final String P3_TRADE_QUERY = "P3 Trade Query";
-	public static final String T0_POSITIONS_IN_PRIME = "T-0 Positions in Prime";
+	public static final String T0_POSITIONS_IN_PRIME = "Verition - T-0 Positions in Prime";
 
 	// SQL Params
 	public static final String PARAM_CLIENT_FUND_NBR = "clientFundNbr";
@@ -26,6 +26,10 @@ public class AppConstants {
 	public static final String PARAM_TRADE_DATE_END = "tradeDateEnd";
 	public static final String PARAM_ACCOUNT_NBR = "accountNbr";
 	public static final String PARAM_CUSIP_NUMBER = "cusipNumber";
+	
+	// Result Map Keys
+	public static final String COLUMN_DEFS = "columnDefs";
+	public static final String ROW_DATA = "rowData";
 
 	// Validation Messgaes
 	public static final String DW_CLIENT_SUB_ACCOUNT_MSG = "clientFundNbr is mandatory field!";
