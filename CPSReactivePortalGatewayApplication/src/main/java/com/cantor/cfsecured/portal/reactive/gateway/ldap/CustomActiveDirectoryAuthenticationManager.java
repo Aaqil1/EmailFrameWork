@@ -196,7 +196,7 @@ public class CustomActiveDirectoryAuthenticationManager extends AbstractLdapAuth
 
 			// ///////////////////////////////////////////////////////////////////////////////////////
 			// ///////////////////////////////////////////////////////////////////////////////////////
-			// BEGIN
+			// BEGIN - Lookup correct userPrincipalName value
 			// CUSTOMIZED  **  CUSTOMIZED **  CUSTOMIZED  **  CUSTOMIZED **
 			// CUSTOMIZED  **  CUSTOMIZED **  CUSTOMIZED  **  CUSTOMIZED **   
 			log.debug("Looking up user profile for {}", username);
@@ -228,8 +228,10 @@ public class CustomActiveDirectoryAuthenticationManager extends AbstractLdapAuth
 					log.info("LDAP query {} returning {}", username, users.get(0));
 					username = users.get(0);
 				} else if( users.size() > 1) {
-					log.warn("LDAP query has multiple results. IGNORING!!!  {}",users.toString());
+					log.warn("LDAP query for username {} has multiple results. IGNORING!!!  {}", username, users.toString());
 				}
+			} else {
+				log.warn("LDAP user lookup query returned no results for username {}", username);
 			}
 			// END CUSTOMIZED
 			// ///////////////////////////////////////////////////////////////////////////////////////
