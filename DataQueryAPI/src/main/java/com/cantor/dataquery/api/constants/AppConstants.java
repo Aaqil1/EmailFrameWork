@@ -4,7 +4,7 @@ public class AppConstants {
 
 	public static final String APP_CONTEXT = "/api/grid";
 	public static final String INDEX_PAGE_TEXT = "Index Page for Data Query API!";
-	
+
 	// Cache Names
 	public static final String VIEW_PARAMS_MAP = "cacheViewParamsMap";
 
@@ -15,6 +15,7 @@ public class AppConstants {
 	public static final String P3_CASH_JOURNALS_QUERY = "P3 Cash Journals";
 	public static final String P3_TRADE_QUERY = "P3 Trade Query";
 	public static final String T0_POSITIONS_IN_PRIME = "Verition - T-0 Positions in Prime";
+	public static final String CLIENT_NON_FINANCING_FEES = "Client Non-financing fees";
 
 	// SQL Params
 	public static final String PARAM_CLIENT_FUND_NBR = "clientFundNbr";
@@ -26,7 +27,8 @@ public class AppConstants {
 	public static final String PARAM_TRADE_DATE_END = "tradeDateEnd";
 	public static final String PARAM_ACCOUNT_NBR = "accountNbr";
 	public static final String PARAM_CUSIP_NUMBER = "cusipNumber";
-	
+	public static final String PARAM_CUR_BIZ_DATE = "currentBizDate";
+
 	// Result Map Keys
 	public static final String COLUMN_DEFS = "columnDefs";
 	public static final String ROW_DATA = "rowData";
@@ -37,6 +39,7 @@ public class AppConstants {
 	public static final String P3_POSITION_QUERY_MSG = "accountNbr/cusipNumber/both must be specified!";
 	public static final String P3_CASH_JOURNALS_QUERY_MSG = "Date range and accountNbr is required!";
 	public static final String P3_TRADE_QUERY_MSG = "One of the date ranges and accountNbr/cusipNumber/both must be specified!";
+	public static final String CLIENT_NON_FINANCING_FEES_MSG = "accountNbr and Date fields are mandatory! ";
 
 	// Portal SQLs
 	public static final String AllViewsSQL = "SELECT VIEW_ID,VIEW_NAME,UNDERLYING_SQL,CREATED_ON,CREATED_BY FROM VIEW";

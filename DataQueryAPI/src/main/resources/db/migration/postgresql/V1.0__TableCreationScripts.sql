@@ -63,6 +63,11 @@ VALUES ('Verition - T-0 Positions in Prime',
 'SELECT CUSIP_NUMBER,ACCT_NBR, CASE WHEN ACCT_TYPE=''2'' THEN ''MARGIN'' WHEN ACCT_TYPE=''3'' THEN ''SHORT'' WHEN ACCT_TYPE=''4'' THEN ''CASH TRADES TO BE REPO'' ELSE ACCT_TYPE END as ACCT_TYPE_NAME, convert(varchar,cast(SUM(TRADE_QUANTITY) as money),1) as TRADE_QUANTITY FROM POSMST WHERE FIRM_NBR=''32'' AND    ACCT_NBR IN (''32500009'') GROUP BY CUSIP_NUMBER,ACCT_NBR,  CASE WHEN ACCT_TYPE=''2'' THEN ''MARGIN'' WHEN ACCT_TYPE=''3'' THEN ''SHORT'' WHEN ACCT_TYPE=''4'' THEN ''CASH TRADES TO BE REPO'' ELSE ACCT_TYPE END HAVING SUM(TRADE_QUANTITY) <> 0 ORDER BY CUSIP_NUMBER,ACCT_NBR,ACCT_TYPE_NAME',
 CURRENT_TIMESTAMP,'SD100116');
 
+INSERT INTO "public"."view" (view_name,underlying_sql,created_on,created_by) 
+VALUES ('Client Non-financing fees',
+'exec CPB_BILLING_NEW..CPBBillingGetClientDetailReport :accountNbr, :currentBizDate',
+CURRENT_TIMESTAMP,'SD100116');
+
 
 
 INSERT INTO "public"."params" (view_id,param_label,param_name,param_type,is_mandatory,default_value_sql,value_lookup_sql,underlying_sql_filter,created_on,created_by) 
@@ -115,4 +120,13 @@ VALUES (5,'Account Number','accountNbr','TEXT','N','','','AND t.ACCT_NBR = :acco
 
 INSERT INTO "public"."params" (view_id,param_label,param_name,param_type,is_mandatory,default_value_sql,value_lookup_sql,underlying_sql_filter,created_on,created_by) 
 VALUES (5,'Cusip Number','cusipNumber','TEXT','N','','','AND t.CUSIP_NUMBER = :cusipNumber',CURRENT_TIMESTAMP,'SD100116');
+
+INSERT INTO "public"."params" (view_id,param_label,param_name,param_type,is_mandatory,default_value_sql,value_lookup_sql,underlying_sql_filter,created_on,created_by) 
+VALUES (6,'Account Number','accountNbr','TEXT','Y','','','',CURRENT_TIMESTAMP,'SD100116');
+
+INSERT INTO "public"."params" (view_id,param_label,param_name,param_type,is_mandatory,default_value_sql,value_lookup_sql,underlying_sql_filter,created_on,created_by) 
+VALUES (6,'Current Business Date','currentBizDate','DATE','Y','select CONVERT(DATE,KNOW_DATE) from CPB_DW_PROD..REPORT_BUSINESS_DATES WHERE PERIOD=''DAILY'' and STATUS=''CURR''','','',CURRENT_TIMESTAMP,'SD100116');
+
+
+
 

@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 import com.cantor.dataquery.api.constants.AppConstants;
 import com.cantor.dataquery.api.dao.DataQueryDAO;
 import com.cantor.dataquery.api.dao.domain.BrokerMapping;
+import com.cantor.dataquery.api.dao.domain.CPBBillingClientDetail;
 import com.cantor.dataquery.api.dao.domain.P3CashJournals;
 import com.cantor.dataquery.api.dao.domain.P3Position;
 import com.cantor.dataquery.api.dao.domain.P3Trade;
@@ -71,9 +72,13 @@ public class DataQueryDAOImpl implements DataQueryDAO {
 				columnDefs = DataQueryUtils.getColumnDefs(T0PositionsInPrime.class);
 				rowData = jdbcTemplateP3Sybase.query(queryToExecute,
 						new ColumnRowMapper(T0PositionsInPrime.class, true));
+			} else if (viewName.equalsIgnoreCase(AppConstants.CLIENT_NON_FINANCING_FEES)) {
+				columnDefs = DataQueryUtils.getColumnDefs(CPBBillingClientDetail.class);
+				rowData = jdbcTemplateCPBDW.query(queryToExecute,
+						new ColumnRowMapper(CPBBillingClientDetail.class, true));
 			}
 			log.info("Successfully fetched Grid Data for the View : {} -DAO Call!", viewName);
-			log.info("Size of the resultSet is {} -DAO Call!", rowData.size());
+			log.info("{} -Size of the resultSet is {} -DAO Call!", viewName, rowData.size());
 			resultMap.put(AppConstants.COLUMN_DEFS, columnDefs);
 			resultMap.put(AppConstants.ROW_DATA, rowData);
 		} catch (DataAccessException daEx) {
@@ -142,10 +147,9 @@ public class DataQueryDAOImpl implements DataQueryDAO {
 			log.info("Exceuting : {} -DAO Call!", underlyingSQL);
 			columnDefs = DataQueryUtils.getColumnDefs(P3Trade.class);
 			rowData = jdbcTemplateP3SybaseSC.query(underlyingSQL, new ColumnRowMapper<P3Trade>(P3Trade.class, true));
-			log.info("Successfully executed SQL -DAO Call!");
-			log.info("Size of the resultSet is {} -DAO Call!", rowData.size());
+			log.info("Successfully executed SQL -DAO Call!");			
 			resultMap.put(AppConstants.COLUMN_DEFS, columnDefs);
-			resultMap.put(AppConstants.ROW_DATA, rowData);		
+			resultMap.put(AppConstants.ROW_DATA, rowData);
 
 			log.info("Exceuting : {} -DAO Call!", processSQL4);
 			jdbcTemplateP3SybaseSC.update(processSQL4);
@@ -154,6 +158,8 @@ public class DataQueryDAOImpl implements DataQueryDAO {
 			log.info("Exceuting : {} -DAO Call!", processSQL5);
 			jdbcTemplateP3SybaseSC.update(processSQL5);
 			log.info("Successfully executed SQL -DAO Call!");
+			
+			log.info("{} -Size of the resultSet is {} -DAO Call!", viewObject.getViewName(), rowData.size());
 		} catch (DataAccessException daEx) {
 			log.error("DataAccessException occurred while fetching data for P3 Trade Query ! " + daEx.getMessage());
 			throw new PortalDataException("DataAccessException occurred while fetching data for P3 Trade Query !",
@@ -165,7 +171,7 @@ public class DataQueryDAOImpl implements DataQueryDAO {
 
 		} finally {
 			scds.destroy();
-			log.info("Successfully destroyed SingleConnectionDataSource -DAO Call!");
+			// log.info("Successfully destroyed SingleConnectionDataSource -DAO Call!");
 		}
 		return resultMap;
 

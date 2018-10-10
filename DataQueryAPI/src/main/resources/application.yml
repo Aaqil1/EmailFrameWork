@@ -78,7 +78,7 @@ spring:
     username: cpsportaldev
     password: Portal4me    
   cpb-dw-db:
-    jdbc-url: jdbc:sqlserver://db-beta-cfsecured:1433;databaseName=CPB_DW
+    jdbc-url: jdbc:sqlserver://db-beta-cfsecured:1433;databaseName=CPB_DW_PROD
     username: cpbsvcs
     password: Cantor4me    
   p3-sybase-db:
@@ -118,7 +118,7 @@ spring:
     username: cpsportal
     password: Portal4me    
   cpb-dw-db:
-    jdbc-url: jdbc:sqlserver://db-dev-cfsecured:1433;databaseName=CPB_DW
+    jdbc-url: jdbc:sqlserver://db-dev-cfsecured:1433;databaseName=CPB_DW_PROD
     username: cpbsvcs
     password: Cantor4me    
   p3-sybase-db:

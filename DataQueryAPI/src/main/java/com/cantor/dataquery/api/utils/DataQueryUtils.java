@@ -71,6 +71,9 @@ public class DataQueryUtils {
 									&& paramsFromUI.contains(AppConstants.PARAM_TRADE_DATE_END)))
 					&& (paramsFromUI.contains(AppConstants.PARAM_ACCOUNT_NBR)
 							|| paramsFromUI.contains(AppConstants.PARAM_CUSIP_NUMBER));
+		else if (viewName.equalsIgnoreCase(AppConstants.CLIENT_NON_FINANCING_FEES))
+			status = paramsFromUI.contains(AppConstants.PARAM_ACCOUNT_NBR)
+							&& paramsFromUI.contains(AppConstants.PARAM_CUR_BIZ_DATE);
 
 		return status;
 	}
@@ -87,6 +90,7 @@ public class DataQueryUtils {
 			put(AppConstants.P3_POSITION_QUERY, AppConstants.P3_POSITION_QUERY_MSG);
 			put(AppConstants.P3_CASH_JOURNALS_QUERY, AppConstants.P3_CASH_JOURNALS_QUERY_MSG);
 			put(AppConstants.P3_TRADE_QUERY, AppConstants.P3_TRADE_QUERY_MSG);
+			put(AppConstants.CLIENT_NON_FINANCING_FEES, AppConstants.CLIENT_NON_FINANCING_FEES_MSG);
 		}
 
 	};
