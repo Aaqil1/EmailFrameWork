@@ -122,10 +122,10 @@ INSERT INTO "public"."params" (view_id,param_label,param_name,param_type,is_mand
 VALUES (5,'Cusip Number','cusipNumber','TEXT','N','','','AND t.CUSIP_NUMBER = :cusipNumber',CURRENT_TIMESTAMP,'SD100116');
 
 INSERT INTO "public"."params" (view_id,param_label,param_name,param_type,is_mandatory,default_value_sql,value_lookup_sql,underlying_sql_filter,created_on,created_by) 
-VALUES (6,'Account Number','accountNbr','TEXT','Y','','','',CURRENT_TIMESTAMP,'SD100116');
+VALUES (7,'Account Number','accountNbr','TEXT','Y','','','',CURRENT_TIMESTAMP,'SD100116');
 
 INSERT INTO "public"."params" (view_id,param_label,param_name,param_type,is_mandatory,default_value_sql,value_lookup_sql,underlying_sql_filter,created_on,created_by) 
-VALUES (6,'Current Business Date','currentBizDate','DATE','Y','select CONVERT(DATE,KNOW_DATE) from CPB_DW_PROD..REPORT_BUSINESS_DATES WHERE PERIOD=''DAILY'' and STATUS=''CURR''','','',CURRENT_TIMESTAMP,'SD100116');
+VALUES (7,'Current Business Date','currentBizDate','DATE','Y','select CONVERT(DATE,KNOW_DATE) from CPB_DW_PROD..REPORT_BUSINESS_DATES WHERE PERIOD=''DAILY'' and STATUS=''CURR''','','',CURRENT_TIMESTAMP,'SD100116');
 
 
 
