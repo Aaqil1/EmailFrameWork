@@ -124,6 +124,8 @@ server:
     key-store-password: changeit
 
 cpsportal:
+  websession:
+    persistent-local-session: true
   portaldb:
     jdbc-url: jdbc:postgresql://njcfsapp-vd2:5433/cpsportaldev
     password: Portal4me
