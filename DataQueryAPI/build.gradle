@@ -2,68 +2,134 @@ buildscript {
     repositories {
         mavenLocal()
 		mavenCentral()
-		maven { url "https://plugins.gradle.org/m2/" }
-    }
+		jcenter()
+		maven { url "https://repo.spring.io/snapshot" }
+        maven { url "https://repo.spring.io/milestone"} 
+		    }
     dependencies {
         classpath("org.springframework.boot:spring-boot-gradle-plugin:${springBootVersion}")
     }
 }
 
+
+
+plugins {
+    id "net.ltgt.apt" version "0.17"
+}
+
 apply plugin: 'java'
+apply plugin: 'maven'
 apply plugin: 'eclipse'
-apply plugin: 'application'
 apply plugin: 'org.springframework.boot'
 apply plugin: 'io.spring.dependency-management'
 
-mainClassName = 'com.cantor.dataquery.api.DataQueryApp'
-group = 'com.cantor.dataquery.api'
-version = '1.0'
-
 repositories {
     mavenCentral()
-    
-    //maven { url 'https://repo.spring.io/libs-release' }
-    
-   // local Cantor stuff - mainly sybase jconnect 
-    maven { url 'http://usitdweb-vd1:8080/archiva/repository/3rdPartyLocal/' }
+    maven { url "https://repo.spring.io/snapshot" }
+    maven { url "https://repo.spring.io/milestone" }
+    maven { url 'http://usitdweb-vd1:8080/archiva/repository/3rdPartyLocal/' }    
+    maven { url "http://tbdcmapp-vd1:8081/artifactory/ext-release-local" }
 }
 
+group = 'com.cantor.dataquery.api'
+archivesBaseName = 'DataQueryAPI'
+version = '1.0'
 sourceCompatibility = 1.8
-targetCompatibility = 1.8
 
 dependencies {
     compile("org.springframework.boot:spring-boot-starter-web")    
     compile("org.springframework.boot:spring-boot-starter-json")
     compile("org.springframework.boot:spring-boot-starter-jdbc")    
     compile("org.springframework.boot:spring-boot-configuration-processor")
-    // tag::actuator[]
-    compile("org.springframework.boot:spring-boot-starter-actuator")
-    // end::actuator[]
-    // tag::tests[]
-    testCompile("org.springframework.boot:spring-boot-starter-test")
-    // end::tests[]
-    
-    // FlywayDB
+    compile("org.springframework.boot:spring-boot-starter-actuator")   
     compile("org.flywaydb:flyway-core")
     
-    // Other dependencies		
+    compile("org.springframework:spring-context-support:${springVersion}")		
 	compile("org.projectlombok:lombok:${lombokVersion}") 
-	compile("org.springframework:spring-context-support:${springVersion}") 
-	compile("javax.persistence:javax.persistence-api:2.2")
-	compile("com.google.guava:guava:${guavaVersion}")  
+	 
+	compile("javax.persistence:javax.persistence-api:${jpaVersion}")
+	
+	compile("com.google.guava:guava:${guavaVersion}") 
+	 
 	compile("org.apache.commons:commons-lang3:${commonsLang3Version}")
 	compile("commons-io:commons-io:${commonsIoVersion}")
-    runtime("org.postgresql:postgresql:${postgresqlVesrion}")
-    runtime("com.microsoft.sqlserver:mssql-jdbc:${msSqlJdbcVersion}")
-    runtime("com.sybase:jconn4:${sybaseJConnectVersion}")
-    testCompile("junit:junit")
+	
+	compile("com.microsoft.sqlserver:mssql-jdbc:${msSqlJdbcVersion}")
+	compile("com.sybase:jconn4:${sybaseJConnectVersion}")
+    compile("org.postgresql:postgresql:${postgresqlVesrion}")    
+    
+    
+    
+    testCompile("org.springframework.boot:spring-boot-starter-test")
+    
+    //Code generation
+    annotationProcessor("org.projectlombok:lombok:${lombokVersion}")
+    testAnnotationProcessor("org.projectlombok:lombok:${lombokVersion}")
+    compileOnly("org.projectlombok:lombok:${lombokVersion}")
+    testCompile("org.projectlombok:lombok:${lombokVersion}")
 }
 
-
-test {
-    exclude 'com/cantor/dataquery/api/test/**'
-}
 
 processResources {
     expand(project.properties)
 }
+
+
+def getNextReleaseVersion() {
+    def url = "${distributionUrl}" + project.group.toString().replace('.', '/') + "/" + project.archivesBaseName + "/maven-metadata.xml";
+    try {
+        def data = new URL(url).getText()
+        def currentVersion = project.version.toString();
+        println "Current version is ${currentVersion} looking for minor versions of this branch"
+        def maxVersion = Arrays.stream(data.split("\n"))
+                .filter({def l -> l.contains("<version>")})
+                .map({def l -> l.substring(l.indexOf("<version>") + "<version>".length(), l.indexOf("</version>"))})
+                .map({def l -> l.trim()})
+                .filter({def l -> l.startsWith(currentVersion)})
+                .map({def v -> v.substring(currentVersion.length() + 1)})
+                .mapToLong({def v -> Long.valueOf(v)})
+                .max().orElse(0);
+        println "Currently last minor version found is ${maxVersion}"
+        def nextVersion = currentVersion + "." + (maxVersion + 1).toString()
+        println "Next version is " + nextVersion;
+        return nextVersion;
+    } catch (e) {
+       println e;
+        return 0;
+    }
+}
+
+task printNextRelease {
+    println "Next release version is " + getNextReleaseVersion();
+} 
+
+
+bootJar() {
+launchScript()
+    manifest {
+         attributes 'Implementation-Version': getNextReleaseVersion()
+         mainClassName 'com.cantor.dataquery.api.DataQueryApp'
+    }    
+    }
+ 
+uploadArchives {
+    repositories {
+        mavenDeployer {
+            version = getNextReleaseVersion()
+            repository(url: "${distributionUrl}") {
+                authentication(userName: "${artifactory_user}", password: "${artifactory_password}")
+            }
+            pom {
+                project {
+                    parent {
+                        groupId "org.springframework.boot"
+                        artifactId "spring-boot-starter-counterpartyParent"
+                        version "${springBootVersion}"
+                    }
+                }
+            }
+        }
+    }
+ }
+ 
+
