@@ -30,8 +30,8 @@ public class EchoController {
 	public StreamingResponseBody echo(HttpServletRequest request, HttpServletResponse response) {
 		response.setContentType("text/html"); // @RequestMapping "produces" does not work with StreamingResponseBody
 		
-		response.setHeader("X-cpsportal-foobar", "HEADERTOKEN");
-		Cookie cookie = new Cookie("X-cpsportal-foobar","COOKIETOKEN");
+		response.setHeader("X-cpsportal-foobar", "HEADERTOKEN"+System.currentTimeMillis());
+		Cookie cookie = new Cookie("X-cpsportal-foobar","COOKIETOKEN"+System.currentTimeMillis());
 		cookie.setHttpOnly(true);
 		cookie.setSecure(true);
 		cookie.setPath("/");
