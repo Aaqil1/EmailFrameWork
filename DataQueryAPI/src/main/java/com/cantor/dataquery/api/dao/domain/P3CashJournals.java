@@ -2,6 +2,8 @@ package com.cantor.dataquery.api.dao.domain;
 
 import javax.persistence.Column;
 
+import com.cantor.dataquery.api.utils.DataQueryUtils;
+
 public class P3CashJournals {
 
 	@Column(name = "ACCT_NBR")
@@ -121,7 +123,7 @@ public class P3CashJournals {
 	}
 
 	public void setAmount(String amount) {
-		this.amount = amount;
+		this.amount = DataQueryUtils.getFormattedNumber(amount);
 	}
 
 	public String getAccountType() {

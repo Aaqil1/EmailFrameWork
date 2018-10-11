@@ -2,6 +2,8 @@ package com.cantor.dataquery.api.dao.domain;
 
 import javax.persistence.Column;
 
+import com.cantor.dataquery.api.utils.DataQueryUtils;
+
 public class CPBBillingClientDetail {
 
 	@Column(name = "ClientName")
@@ -145,7 +147,7 @@ public class CPBBillingClientDetail {
 	}
 
 	public void setQuantity(String quantity) {
-		this.quantity = quantity;
+		this.quantity = DataQueryUtils.getFormattedNumber(quantity);
 	}
 
 	public String getBillQuantity() {
@@ -153,7 +155,7 @@ public class CPBBillingClientDetail {
 	}
 
 	public void setBillQuantity(String billQuantity) {
-		this.billQuantity = billQuantity;
+		this.billQuantity = DataQueryUtils.getFormattedNumber(billQuantity);
 	}
 
 	public String getNetAmount() {
@@ -161,7 +163,7 @@ public class CPBBillingClientDetail {
 	}
 
 	public void setNetAmount(String netAmount) {
-		this.netAmount = netAmount;
+		this.netAmount = DataQueryUtils.getFormattedNumber(netAmount);
 	}
 
 	public String getFee() {

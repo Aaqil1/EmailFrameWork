@@ -2,6 +2,8 @@ package com.cantor.dataquery.api.dao.domain;
 
 import javax.persistence.Column;
 
+import com.cantor.dataquery.api.utils.DataQueryUtils;
+
 public class P3Position {
 
 	@Column(name = "ACCT_NBR")
@@ -61,7 +63,7 @@ public class P3Position {
 	}
 
 	public void setTradeDateQuantity(String tradeDateQuantity) {
-		this.tradeDateQuantity = tradeDateQuantity;
+		this.tradeDateQuantity = DataQueryUtils.getFormattedNumber(tradeDateQuantity);
 	}
 
 	public String getSettleDateQuantity() {
@@ -69,7 +71,7 @@ public class P3Position {
 	}
 
 	public void setSettleDateQuantity(String settleDateQuantity) {
-		this.settleDateQuantity = settleDateQuantity;
+		this.settleDateQuantity = DataQueryUtils.getFormattedNumber(settleDateQuantity);
 	}
 
 	public String getCurrency() {

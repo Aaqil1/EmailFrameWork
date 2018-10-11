@@ -4,6 +4,8 @@ import java.sql.Date;
 
 import javax.persistence.Column;
 
+import com.cantor.dataquery.api.utils.DataQueryUtils;
+
 public class P3Trade {
 	@Column(name = "Cancel")
 	private String cancel;
@@ -170,7 +172,7 @@ public class P3Trade {
 	}
 
 	public void setQuantity(String quantity) {
-		this.quantity = quantity;
+		this.quantity = DataQueryUtils.getFormattedNumber(quantity);
 	}
 
 	public String getPrincipalAmt() {
@@ -178,7 +180,7 @@ public class P3Trade {
 	}
 
 	public void setPrincipalAmt(String principalAmt) {
-		this.principalAmt = principalAmt;
+		this.principalAmt = DataQueryUtils.getFormattedNumber(principalAmt);
 	}
 
 	public String getTradeInterest() {
@@ -186,7 +188,7 @@ public class P3Trade {
 	}
 
 	public void setTradeInterest(String tradeInterest) {
-		this.tradeInterest = tradeInterest;
+		this.tradeInterest = DataQueryUtils.getFormattedNumber(tradeInterest);
 	}
 
 	public String getNetAmount() {
@@ -194,7 +196,7 @@ public class P3Trade {
 	}
 
 	public void setNetAmount(String netAmount) {
-		this.netAmount = netAmount;
+		this.netAmount = DataQueryUtils.getFormattedNumber(netAmount);
 	}
 
 	public String getPrice() {

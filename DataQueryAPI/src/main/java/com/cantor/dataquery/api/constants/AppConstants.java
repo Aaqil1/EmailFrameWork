@@ -58,6 +58,7 @@ public class AppConstants {
 
 	public static final int JDBC_TEMPLATE_MAX_ROWS = 75000;
 	public static final int JDBC_TEMPLATE_QUERY_TIMEOUT = 60; // 1minute
+	public static final String DECIMAL_FORMAT = "##,###,###,###.##";
 
 	// Login and Request Headers from Proxy.
 	public static final String Header_RequestId = "X-cpsportal-req-id";

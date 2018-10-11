@@ -2,6 +2,7 @@ package com.cantor.dataquery.api.utils;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -73,7 +74,7 @@ public class DataQueryUtils {
 							|| paramsFromUI.contains(AppConstants.PARAM_CUSIP_NUMBER));
 		else if (viewName.equalsIgnoreCase(AppConstants.CLIENT_NON_FINANCING_FEES))
 			status = paramsFromUI.contains(AppConstants.PARAM_ACCOUNT_NBR)
-							&& paramsFromUI.contains(AppConstants.PARAM_CUR_BIZ_DATE);
+					&& paramsFromUI.contains(AppConstants.PARAM_CUR_BIZ_DATE);
 
 		return status;
 	}
@@ -122,6 +123,18 @@ public class DataQueryUtils {
 		}
 
 		return metadataList;
+	}
+
+	public static String getFormattedNumber(String input) {
+		try {
+			DecimalFormat decimalFormat = new DecimalFormat(AppConstants.DECIMAL_FORMAT);
+			decimalFormat.setMaximumFractionDigits(2);
+			return decimalFormat.format(Double.valueOf(input));
+		} catch (NumberFormatException nfEx) {
+			return input;
+		} catch (Exception ex) {
+			return input;
+		}
 	}
 
 }
