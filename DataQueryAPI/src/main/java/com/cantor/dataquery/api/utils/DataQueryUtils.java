@@ -126,13 +126,16 @@ public class DataQueryUtils {
 	}
 
 	public static String getFormattedNumber(String input) {
-		try {
-			DecimalFormat decimalFormat = new DecimalFormat(AppConstants.DECIMAL_FORMAT);
-			decimalFormat.setMaximumFractionDigits(2);
-			return decimalFormat.format(Double.valueOf(input));
-		} catch (NumberFormatException nfEx) {
-			return input;
-		} catch (Exception ex) {
+		if (AppConstants.ENABLE_DECIMAL_FORMAT) {
+			try {
+				DecimalFormat decimalFormat = new DecimalFormat(AppConstants.DECIMAL_FORMAT);
+				return decimalFormat.format(Double.valueOf(input));
+			} catch (NumberFormatException nfEx) {
+				return input;
+			} catch (Exception ex) {
+				return input;
+			}
+		} else {
 			return input;
 		}
 	}
