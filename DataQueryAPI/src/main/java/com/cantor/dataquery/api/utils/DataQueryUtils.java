@@ -162,9 +162,9 @@ public class DataQueryUtils {
 			paramName = params.getParamName();
 			if (paramsFromUI.contains(paramName)) {
 				paramNamePlaceHolder = ":".concat(paramName);
-				paramValue = String.valueOf(paramsMap.get(paramName));
+				paramValue = paramsMap.get(paramName).toString();
 				formattedParamValue = getFormattedInput(paramName, paramValue);
-				underlyingSQL = underlyingSQL + " " + params.getUnderlyingSQLFilter();
+				underlyingSQL = underlyingSQL.concat(" ").concat(params.getUnderlyingSQLFilter());
 				underlyingSQL = underlyingSQL.replaceAll(paramNamePlaceHolder,
 						"'".concat(formattedParamValue).concat("'"));
 			}
@@ -177,7 +177,7 @@ public class DataQueryUtils {
 	public static String replaceParamsInSQL(String underlyingSQL, Map<String, Object> paramsMap) {
 
 		for (String paramName : paramsMap.keySet())
-			underlyingSQL = underlyingSQL.replaceAll(":" + paramName, "'" + paramsMap.get(paramName) + "'");
+			underlyingSQL = underlyingSQL.replaceAll(":".concat(paramName), "'".concat(paramsMap.get(paramName).toString()).concat("'"));
 		return underlyingSQL;
 
 	}
