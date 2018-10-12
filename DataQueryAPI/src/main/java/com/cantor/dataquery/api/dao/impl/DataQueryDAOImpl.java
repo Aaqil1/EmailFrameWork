@@ -20,10 +20,8 @@ import com.cantor.dataquery.api.dao.domain.CPBBillingClientDetail;
 import com.cantor.dataquery.api.dao.domain.P3CashJournals;
 import com.cantor.dataquery.api.dao.domain.P3Position;
 import com.cantor.dataquery.api.dao.domain.P3Trade;
-import com.cantor.dataquery.api.dao.domain.Params;
 import com.cantor.dataquery.api.dao.domain.SubAccount;
 import com.cantor.dataquery.api.dao.domain.T0PositionsInPrime;
-import com.cantor.dataquery.api.dao.domain.View;
 import com.cantor.dataquery.api.exception.PortalDataException;
 import com.cantor.dataquery.api.utils.ColumnRowMapper;
 import com.cantor.dataquery.api.utils.DataQueryUtils;
@@ -45,15 +43,12 @@ public class DataQueryDAOImpl implements DataQueryDAO {
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
-	public Map<String, Object> getGridData(String viewName, String underlyingSQL, Map<String, Object> paramsMap)
-			throws PortalDataException {
-		String queryToExecute = null;
+	public Map<String, Object> getGridData(String viewName, String queryToExecute) throws PortalDataException {
 		Map<String, Object> resultMap = new LinkedHashMap<String, Object>();
 		List<SQLMetaData> columnDefs = new ArrayList<SQLMetaData>();
 		List<Object> rowData = new ArrayList<Object>();
 		log.info("Fetch Grid Data for the View : {} -DAO Call!", viewName);
 		try {
-			queryToExecute = DataQueryUtils.replaceParamsInSQL(underlyingSQL, paramsMap);
 			log.info("Execute SQL : {} -DAO Call!", queryToExecute);
 
 			if (viewName.equalsIgnoreCase(AppConstants.DW_CLIENT_SUB_ACCOUNT)) {
@@ -96,8 +91,8 @@ public class DataQueryDAOImpl implements DataQueryDAO {
 	}
 
 	@Override
-	public Map<String, Object> getP3Trade(View viewObject, List<Params> paramsList, Map<String, Object> paramsMap)
-			throws PortalDataException {
+	public Map<String, Object> getP3Trade(String viewName, String queryToExecute, String processSQL1,
+			String processSQL2) throws PortalDataException {
 		Map<String, Object> resultMap = new LinkedHashMap<String, Object>();
 		List<SQLMetaData> columnDefs = new ArrayList<SQLMetaData>();
 		List<P3Trade> rowData = new ArrayList<P3Trade>();
@@ -114,23 +109,9 @@ public class DataQueryDAOImpl implements DataQueryDAO {
 			jdbcTemplateP3SybaseSC.setMaxRows(AppConstants.JDBC_TEMPLATE_MAX_ROWS);
 			jdbcTemplateP3SybaseSC.setQueryTimeout(AppConstants.JDBC_TEMPLATE_QUERY_TIMEOUT);
 
-			String underlyingSQL = viewObject.getUnderlyingSQL();
-			String processSQL1 = AppConstants.P3_TRADE_SQL1;
-			String processSQL2 = AppConstants.P3_TRADE_SQL2;
 			String processSQL3 = AppConstants.P3_TRADE_SQL3;
 			String processSQL4 = AppConstants.P3_TRADE_SQL4;
 			String processSQL5 = AppConstants.P3_TRADE_SQL5;
-			List<String> listOfParams = new ArrayList<String>(paramsMap.keySet());
-
-			for (Params params : paramsList) {
-				if (listOfParams.contains(params.getParamName())) {
-					processSQL1 = processSQL1 + " " + params.getUnderlyingSQLFilter();
-					processSQL2 = processSQL2 + " " + params.getUnderlyingSQLFilter();
-				}
-			}
-
-			processSQL1 = DataQueryUtils.replaceParamsInSQL(processSQL1, paramsMap);
-			processSQL2 = DataQueryUtils.replaceParamsInSQL(processSQL2, paramsMap);
 
 			log.info("Exceuting : {} -DAO Call!", processSQL1);
 			jdbcTemplateP3SybaseSC.execute(processSQL1);
@@ -144,10 +125,10 @@ public class DataQueryDAOImpl implements DataQueryDAO {
 			jdbcTemplateP3SybaseSC.execute(processSQL3);
 			log.info("Successfully executed SQL -DAO Call!");
 
-			log.info("Exceuting : {} -DAO Call!", underlyingSQL);
+			log.info("Exceuting : {} -DAO Call!", queryToExecute);
 			columnDefs = DataQueryUtils.getColumnDefs(P3Trade.class);
-			rowData = jdbcTemplateP3SybaseSC.query(underlyingSQL, new ColumnRowMapper<P3Trade>(P3Trade.class, true));
-			log.info("Successfully executed SQL -DAO Call!");			
+			rowData = jdbcTemplateP3SybaseSC.query(queryToExecute, new ColumnRowMapper<P3Trade>(P3Trade.class, true));
+			log.info("Successfully executed SQL -DAO Call!");
 			resultMap.put(AppConstants.COLUMN_DEFS, columnDefs);
 			resultMap.put(AppConstants.ROW_DATA, rowData);
 
@@ -158,8 +139,8 @@ public class DataQueryDAOImpl implements DataQueryDAO {
 			log.info("Exceuting : {} -DAO Call!", processSQL5);
 			jdbcTemplateP3SybaseSC.update(processSQL5);
 			log.info("Successfully executed SQL -DAO Call!");
-			
-			log.info("{} -Size of the resultSet is {} -DAO Call!", viewObject.getViewName(), rowData.size());
+
+			log.info("{} -Size of the resultSet is {} -DAO Call!", viewName, rowData.size());
 		} catch (DataAccessException daEx) {
 			log.error("DataAccessException occurred while fetching data for P3 Trade Query ! " + daEx.getMessage());
 			throw new PortalDataException("DataAccessException occurred while fetching data for P3 Trade Query !",

@@ -50,6 +50,7 @@ dependencies {
 	compile("javax.persistence:javax.persistence-api:${jpaVersion}")
 	
 	compile("com.google.guava:guava:${guavaVersion}") 
+	compile("joda-time:joda-time:${jodaTimeVersion}")
 	 
 	compile("org.apache.commons:commons-lang3:${commonsLang3Version}")
 	compile("commons-io:commons-io:${commonsIoVersion}")

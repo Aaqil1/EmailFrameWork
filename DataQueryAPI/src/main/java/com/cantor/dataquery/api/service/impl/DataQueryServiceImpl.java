@@ -11,6 +11,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import com.cantor.dataquery.api.config.CacheConfig;
+import com.cantor.dataquery.api.constants.AppConstants;
 import com.cantor.dataquery.api.dao.CommonsDAO;
 import com.cantor.dataquery.api.dao.DataQueryDAO;
 import com.cantor.dataquery.api.dao.domain.Params;
@@ -88,17 +89,10 @@ public class DataQueryServiceImpl implements DataQueryService {
 		if (DataQueryUtils.validateParams(viewName, paramsFromUI)) {
 			try {
 				View viewObject = commonsDAO.getViewObject(viewName);
-				String underlyingSQL = viewObject.getUnderlyingSQL();
 				List<Params> paramsList = commonsDAO.getParamsList(viewName);
-				for (Params params : paramsList) {
-					if (paramsFromUI.contains(params.getParamName())) {
-						underlyingSQL = underlyingSQL + " " + params.getUnderlyingSQLFilter();
-
-					}
-				}
-
-				resultMap = dataQueryDAO.getGridData(viewName, underlyingSQL, paramsMap);
-
+				String underlyingSQL = viewObject.getUnderlyingSQL();
+				String queryToExecute = DataQueryUtils.buildQuery(underlyingSQL, paramsList, paramsMap);
+				resultMap = dataQueryDAO.getGridData(viewName, queryToExecute);
 				log.info("Successfully Fetched Grid Data for the View : {} -Service Call!", viewName);
 			} catch (PortalDataException pdEx) {
 				log.error("PortalDataException occured while fetching data for the View : " + viewName);
@@ -135,7 +129,13 @@ public class DataQueryServiceImpl implements DataQueryService {
 
 				View viewObject = commonsDAO.getViewObject(viewName);
 				List<Params> paramsList = commonsDAO.getParamsList(viewName);
-				resultMap = dataQueryDAO.getP3Trade(viewObject, paramsList, paramsMap);
+				String processSQL1 = AppConstants.P3_TRADE_SQL1;
+				String processSQL2 = AppConstants.P3_TRADE_SQL2;
+				processSQL1 = DataQueryUtils.buildQuery(processSQL1, paramsList, paramsMap);
+				processSQL2 = DataQueryUtils.buildQuery(processSQL2, paramsList, paramsMap);
+				String queryToExecute = viewObject.getUnderlyingSQL();
+
+				resultMap = dataQueryDAO.getP3Trade(viewName, queryToExecute, processSQL1, processSQL2);
 				log.info("Successfully fetched grid data for the View : {} -Service Call!", viewName);
 			} catch (PortalDataException pdEx) {
 				log.error("PortalDataException occured while fetching data for the View : " + viewName);

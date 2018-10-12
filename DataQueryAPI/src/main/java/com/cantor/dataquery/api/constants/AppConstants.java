@@ -29,9 +29,8 @@ public class AppConstants {
 	public static final String PARAM_CUSIP_NUMBER = "cusipNumber";
 	public static final String PARAM_CUR_BIZ_DATE = "currentBizDate";
 
-	// Result Map Keys
-	public static final String COLUMN_DEFS = "columnDefs";
-	public static final String ROW_DATA = "rowData";
+	public static final Boolean ENABLE_INPUT_FORMATTING = true;
+	public static final String INPUT_DATE_FORMAT = "yyyy-MM-dd";
 
 	// Validation Messgaes
 	public static final String DW_CLIENT_SUB_ACCOUNT_MSG = "clientFundNbr is mandatory field!";
@@ -58,8 +57,13 @@ public class AppConstants {
 
 	public static final int JDBC_TEMPLATE_MAX_ROWS = 75000;
 	public static final int JDBC_TEMPLATE_QUERY_TIMEOUT = 60; // 1minute
+
 	public static final String DECIMAL_FORMAT = "##,###,###,###.##";
 	public static final Boolean ENABLE_DECIMAL_FORMAT = false;
+
+	// Result Map Keys
+	public static final String COLUMN_DEFS = "columnDefs";
+	public static final String ROW_DATA = "rowData";
 
 	// Login and Request Headers from Proxy.
 	public static final String Header_RequestId = "X-cpsportal-req-id";

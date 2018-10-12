@@ -92,7 +92,6 @@ public class DataQueryController {
 	public Map<String, Object> getGridData(@RequestParam("viewName") String viewName,
 			@RequestParam("paramsMap") String paramsMapJson) throws PortalServiceException {
 		Map<String, Object> paramsMap = DataQueryUtils.covertJsonToMap(paramsMapJson);
-		paramsMap.values().removeAll(Collections.singleton("")); // remove params with no value
 		log.info("Fetch Grid Data for View : {} -Controller Call!", viewName);
 		return dataQueryService.getGridData(viewName, paramsMap);
 	}
@@ -101,7 +100,6 @@ public class DataQueryController {
 	public Map<String, Object> getTradeData(@RequestParam("viewName") String viewName,
 			@RequestParam("paramsMap") String paramsMapJson) throws PortalServiceException {
 		Map<String, Object> paramsMap = DataQueryUtils.covertJsonToMap(paramsMapJson);
-		paramsMap.values().removeAll(Collections.singleton("")); // remove params with no value
 		log.info("Fetch Grid Data for View : {} -Controller Call!", viewName);
 		return dataQueryService.getTradeData(viewName, paramsMap);
 	}
