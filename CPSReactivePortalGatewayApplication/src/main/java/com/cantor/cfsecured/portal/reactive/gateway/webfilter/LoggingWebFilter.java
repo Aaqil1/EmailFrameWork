@@ -50,16 +50,23 @@ public class LoggingWebFilter implements WebFilter {
 					serverWebExchange.getRequest().getHeaders().get(CPSPortalConstants.Header_RequestId),
 					serverWebExchange.getResponse().getStatusCode());
 
-			for( String attr : serverWebExchange.getAttributes().keySet()) {
+			for (String attr : serverWebExchange.getAttributes().keySet()) {
 				log.debug("RESPONSE ATTRIBUTE INFO {} -> \"{}\" {}",
-					serverWebExchange.getRequest().getHeaders().get(CPSPortalConstants.Header_RequestId),
-					attr, serverWebExchange.getAttributes().get(attr));
+						serverWebExchange.getRequest().getHeaders().get(CPSPortalConstants.Header_RequestId), attr,
+						serverWebExchange.getAttributes().get(attr));
 			}
-			
+
 			for (String header : serverWebExchange.getResponse().getHeaders().keySet()) {
 				log.info("Response Header {} -> {} {}",
 						serverWebExchange.getResponse().getHeaders().get(CPSPortalConstants.Header_RequestId), header,
 						serverWebExchange.getResponse().getHeaders().get(header));
+			}
+			
+			//response cookies
+			for (String att : serverWebExchange.getResponse().getCookies().keySet()) {
+				log.info("Response Cookies {} -> \"{}\" {}",
+						serverWebExchange.getResponse().getHeaders().get(CPSPortalConstants.Header_RequestId), att,
+						serverWebExchange.getResponse().getCookies().get(att));
 			}
 		}
 	}
@@ -69,13 +76,29 @@ public class LoggingWebFilter implements WebFilter {
 			log.info("Request Details {} -> {} {}",
 					serverWebExchange.getRequest().getHeaders().get(CPSPortalConstants.Header_RequestId),
 					serverWebExchange.getRequest().getMethodValue(), serverWebExchange.getRequest().getURI());
-		
-			for( String attr : serverWebExchange.getAttributes().keySet()) {
-				log.debug("REQUEST ATTRIBUTE INFO {} -> \"{}\" {}",
+			// sslinfo sessionid
+			log.info("Required SslInfo {} -> {}",
 					serverWebExchange.getRequest().getHeaders().get(CPSPortalConstants.Header_RequestId),
-					attr, serverWebExchange.getAttributes().get(attr));
+					serverWebExchange.getRequest().getSslInfo().getSessionId());
+			// query parameters
+			if (serverWebExchange.getRequest().getQueryParams().size() > 0) {
+				for (String attr : serverWebExchange.getRequest().getQueryParams().keySet()) {
+					log.info("Required Query Params {} -> \"{}\" {}",
+							serverWebExchange.getRequest().getHeaders().get(CPSPortalConstants.Header_RequestId), attr,
+							serverWebExchange.getRequest().getQueryParams().get(attr));
+				}
 			}
-			
+			// remote address
+			log.info("Request Remote Address {} -> {}",
+					serverWebExchange.getRequest().getHeaders().get(CPSPortalConstants.Header_RequestId),
+					serverWebExchange.getRequest().getRemoteAddress().toString());
+
+			for (String attr : serverWebExchange.getAttributes().keySet()) {
+				log.debug("REQUEST ATTRIBUTE INFO {} -> \"{}\" {}",
+						serverWebExchange.getRequest().getHeaders().get(CPSPortalConstants.Header_RequestId), attr,
+						serverWebExchange.getAttributes().get(attr));
+			}
+
 			for (String header : serverWebExchange.getRequest().getHeaders().keySet()) {
 				log.info("Request Header {} -> {} {}",
 						serverWebExchange.getRequest().getHeaders().get(CPSPortalConstants.Header_RequestId), header,
