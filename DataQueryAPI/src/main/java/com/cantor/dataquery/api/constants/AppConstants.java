@@ -30,7 +30,7 @@ public class AppConstants {
 	public static final String PARAM_CUSIP_NUMBER = "cusipNumber";
 	public static final String PARAM_CUR_BIZ_DATE = "currentBizDate";
 
-	public static final Boolean ENABLE_INPUT_FORMATTING = true;
+	public static final Boolean ENABLE_INPUT_FORMATTING = false;
 	public static final String INPUT_DATE_FORMAT = "yyyy-MM-dd";
 
 	// Validation Messgaes
