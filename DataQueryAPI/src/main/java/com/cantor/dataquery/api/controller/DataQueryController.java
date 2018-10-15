@@ -1,6 +1,5 @@
 package com.cantor.dataquery.api.controller;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,7 +52,7 @@ public class DataQueryController {
 		Map<String, List<UserPreference>> userPreferences = new HashMap<String, List<UserPreference>>();
 		if (userId != null && !userId.isEmpty()) {
 			log.info("Get user preferences for userId : {} -Controller Call!", userId);
-			userPreferences = dataQueryService.getUserPreferences(userId);
+			userPreferences = dataQueryService.getUserPreferencesCache(userId);
 			log.info("Successfully fetched user preferences for userId : {} -Controller Call!", userId);
 		} else {
 			log.info("UserId is {}. Unable to fetch user preferences -Controller Call!", userId);
@@ -69,8 +68,6 @@ public class DataQueryController {
 
 		String userId = httpServletRequest.getHeader(AppConstants.Header_LoginId);
 		Map<String, Object> paramsMap = DataQueryUtils.covertJsonToMap(paramsMapJson);
-		paramsMap.values().removeAll(Collections.singleton("")); // remove params with no value
-
 		if (userId != null && !userId.isEmpty()) {
 			log.info("Saving user preferences for the userId :{} -Controller Call!", userId);
 			dataQueryService.saveUserPreferences(userId, viewName, paramsMap);

@@ -22,7 +22,7 @@ public class CacheConfig {
 	@Bean
 	public Cache cacheDataServers() {
 		return new GuavaCache(VIEW_PARAMS_MAP,
-				CacheBuilder.newBuilder().expireAfterWrite(15, TimeUnit.MINUTES).build()
+				CacheBuilder.newBuilder().expireAfterWrite(AppConstants.CACHE_EXPIRATION_TIME, TimeUnit.MINUTES).build()
 				);
 	}
 

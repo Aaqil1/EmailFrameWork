@@ -5,6 +5,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
@@ -23,6 +25,9 @@ import com.cantor.dataquery.api.service.DataQueryService;
 import com.cantor.dataquery.api.utils.DataQueryUtils;
 import com.cantor.dataquery.api.vo.ParamDetails;
 import com.cantor.dataquery.api.vo.ViewParamDetailsMap;
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -35,6 +40,17 @@ public class DataQueryServiceImpl implements DataQueryService {
 
 	@Autowired
 	private DataQueryDAO dataQueryDAO;
+
+	private LoadingCache<String, Map<String, List<UserPreference>>> userPreferencesCache = CacheBuilder.newBuilder()
+			.expireAfterWrite(AppConstants.CACHE_EXPIRATION_TIME, TimeUnit.MINUTES).build(new CacheLoader<String, Map<String, List<UserPreference>>>() {
+
+				@Override
+				public Map<String, List<UserPreference>> load(String userId) throws Exception {
+
+					return (Map<String, List<UserPreference>>) getUserPreferences(userId);
+				}
+
+			});
 
 	@Cacheable(CacheConfig.VIEW_PARAMS_MAP)
 	@Override
@@ -209,6 +225,17 @@ public class DataQueryServiceImpl implements DataQueryService {
 					"Exception occured while saving User Preferences for the userId : " + userId, ex);
 		}
 
+	}
+
+	@Override
+	public Map<String, List<UserPreference>> getUserPreferencesCache(String userId) throws PortalServiceException {
+		try {
+			return (Map<String, List<UserPreference>>) userPreferencesCache.get(userId);
+		} catch (ExecutionException eEx) {
+			log.error("ExecutionException occured while fetching User Preferences for the userId : " + userId);
+			throw new PortalServiceException(
+					"ExecutionException occured while fetching User Preferences for the userId : " + userId, eEx);
+		}
 	}
 
 }

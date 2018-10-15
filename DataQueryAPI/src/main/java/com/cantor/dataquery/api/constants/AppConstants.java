@@ -7,6 +7,7 @@ public class AppConstants {
 
 	// Cache Names
 	public static final String VIEW_PARAMS_MAP = "cacheViewParamsMap";
+	public static final int CACHE_EXPIRATION_TIME = 15; //minutes
 
 	// View Names
 	public static final String DW_CLIENT_SUB_ACCOUNT = "DW Client Sub Account";
