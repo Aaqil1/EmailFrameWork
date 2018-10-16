@@ -79,10 +79,24 @@ public class DataQueryController {
 	}
 
 	@CacheEvict(value = CacheConfig.VIEW_PARAMS_MAP, allEntries = true)
-	@RequestMapping(value = "/clearCache", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+	@RequestMapping(value = "/clearViewParamsMapCache", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<String> clearCache() {
-		log.info("Clear VIEW_PARAMS_MAP Cache -Controller Call!");
-		return new ResponseEntity<String>("Cache Cleared!", HttpStatus.OK);
+		log.info("Clear ViewParamsMap Cache -Controller Call!");
+		return new ResponseEntity<String>("ViewParamsMap Cache Cleared!", HttpStatus.OK);
+	}
+
+	@RequestMapping(value = "/clearUserPreferencesCache", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<String> clearUserPreferencesCache(HttpServletRequest httpServletRequest) {
+		String userId = httpServletRequest.getHeader(AppConstants.Header_LoginId);
+		if (userId != null && !userId.isEmpty()) {
+			log.info("Clear user preferences cache for the userId :{} -Controller Call!", userId);
+			dataQueryService.clearUserPreferencesCache(userId);
+			return new ResponseEntity<String>("User Cache Cleared!", HttpStatus.OK);
+		} else {
+			log.info("UserId is {}. Unable to clear user preferences cache -Controller Call!", userId);
+			return new ResponseEntity<String>("Unable to clear User Cache!", HttpStatus.OK);
+		}
+
 	}
 
 	@RequestMapping(value = "/getGridData", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)

@@ -23,4 +23,6 @@ public interface DataQueryService {
 			throws PortalServiceException;
 
 	public Map<String, List<UserPreference>> getUserPreferencesCache(String userId) throws PortalServiceException;
+
+	public void clearUserPreferencesCache(String userId);
 }

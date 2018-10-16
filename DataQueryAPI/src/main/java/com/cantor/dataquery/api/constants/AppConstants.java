@@ -6,7 +6,7 @@ public class AppConstants {
 	public static final String INDEX_PAGE_TEXT = "Index Page for Data Query API!";
 
 	// Cache Names
-	public static final String VIEW_PARAMS_MAP = "cacheViewParamsMap";
+	public static final String VIEW_PARAMS_MAP = "viewParamsMapCache";
 	public static final int CACHE_EXPIRATION_TIME = 15; //minutes
 
 	// View Names

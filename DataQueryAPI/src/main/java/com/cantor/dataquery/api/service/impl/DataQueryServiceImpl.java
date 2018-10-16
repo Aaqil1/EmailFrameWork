@@ -28,6 +28,8 @@ import com.cantor.dataquery.api.vo.ViewParamDetailsMap;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
+import com.google.common.cache.RemovalListener;
+import com.google.common.cache.RemovalNotification;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -42,7 +44,15 @@ public class DataQueryServiceImpl implements DataQueryService {
 	private DataQueryDAO dataQueryDAO;
 
 	private LoadingCache<String, Map<String, List<UserPreference>>> userPreferencesCache = CacheBuilder.newBuilder()
-			.expireAfterWrite(AppConstants.CACHE_EXPIRATION_TIME, TimeUnit.MINUTES).build(new CacheLoader<String, Map<String, List<UserPreference>>>() {
+			.expireAfterWrite(AppConstants.CACHE_EXPIRATION_TIME, TimeUnit.MINUTES)
+			.removalListener(new RemovalListener<String, Map<String, List<UserPreference>>>() {
+
+				@Override
+				public void onRemoval(RemovalNotification<String, Map<String, List<UserPreference>>> notification) {
+					log.info("Key : {} removed from Cache!", notification.getKey());
+
+				}
+			}).build(new CacheLoader<String, Map<String, List<UserPreference>>>() {
 
 				@Override
 				public Map<String, List<UserPreference>> load(String userId) throws Exception {
@@ -52,11 +62,11 @@ public class DataQueryServiceImpl implements DataQueryService {
 
 			});
 
-	@Cacheable(CacheConfig.VIEW_PARAMS_MAP)
+	@Cacheable(value = CacheConfig.VIEW_PARAMS_MAP)
 	@Override
 	public List<ViewParamDetailsMap> getViewParamDetailsMap() throws PortalServiceException {
 		List<ViewParamDetailsMap> viewParamsMap = new ArrayList<ViewParamDetailsMap>();
-		log.info("Get VIEW_PARAMS_MAP -Service Call!");
+		log.info("Get ViewParamDetailsMap -Service Call!");
 		try {
 			List<View> viewList = commonsDAO.getAllViewsList();
 			List<Params> paramsList = commonsDAO.getAllParamsList();
@@ -82,14 +92,14 @@ public class DataQueryServiceImpl implements DataQueryService {
 
 				viewParamsMap.add(new ViewParamDetailsMap(viewName, paramDetails));
 			}
-			log.info("Successfully completed Get VIEW_PARAMS_MAP -Service Call!");
+			log.info("Successfully completed Get ViewParamDetailsMap -Service Call!");
 		} catch (PortalDataException pdEx) {
-			log.error("PortalDataException occured while Fetching VIEW_PARAMS_MAP !");
-			throw new PortalServiceException("PortalDataException occured while Fetching VIEW_PARAMS_MAP !", pdEx);
+			log.error("PortalDataException occured while Fetching ViewParamDetailsMap !");
+			throw new PortalServiceException("PortalDataException occured while Fetching ViewParamDetailsMap !", pdEx);
 
 		} catch (Exception ex) {
-			log.error("Exception occured while Fetching VIEW_PARAMS_MAP !");
-			throw new PortalServiceException("Exception occured while Fetching VIEW_PARAMS_MAP !", ex);
+			log.error("Exception occured while Fetching ViewParamDetailsMap !");
+			throw new PortalServiceException("Exception occured while Fetching ViewParamDetailsMap !", ex);
 		}
 		return viewParamsMap;
 	}
@@ -230,12 +240,18 @@ public class DataQueryServiceImpl implements DataQueryService {
 	@Override
 	public Map<String, List<UserPreference>> getUserPreferencesCache(String userId) throws PortalServiceException {
 		try {
-			return (Map<String, List<UserPreference>>) userPreferencesCache.get(userId);
+			return (Map<String, List<UserPreference>>) this.userPreferencesCache.get(userId);
 		} catch (ExecutionException eEx) {
 			log.error("ExecutionException occured while fetching User Preferences for the userId : " + userId);
 			throw new PortalServiceException(
 					"ExecutionException occured while fetching User Preferences for the userId : " + userId, eEx);
 		}
+	}
+
+	@Override
+	public void clearUserPreferencesCache(String userId) {
+		this.userPreferencesCache.invalidate(userId);
+
 	}
 
 }
