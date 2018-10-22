@@ -50,8 +50,7 @@ dependencies {
 	// for AD connectivity
 	compile("org.springframework.ldap:spring-ldap-core")
 	compile("org.apache.commons:commons-pool2")
-	complie('org.springframework.cloud:spring-cloud-starter-netflix-eureka-client')
-
+	compile("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
 
 	// Spring Security
 	compile("org.springframework.boot:spring-boot-starter-security")
