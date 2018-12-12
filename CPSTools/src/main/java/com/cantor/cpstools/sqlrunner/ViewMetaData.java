@@ -46,13 +46,10 @@ public class ViewMetaData {
 		log.info("======================parseQueries=================");;
 		ArrayList<String> commands = new ArrayList<String>();
 		
-		StringBuilder command = null;	
+		StringBuilder command = new StringBuilder();	
 		LineNumberReader lineReader = new LineNumberReader(new StringReader(viewQueryRawSQL));
 		String line;
 		while ((line = lineReader.readLine()) != null) {
-			if (command == null) {
-				command = new StringBuilder();
-			}
 			String trimmedLine = line.trim();
 			final Matcher delimMatch = delimP.matcher(trimmedLine);
 			if (trimmedLine.length() < 1) {
@@ -70,7 +67,7 @@ public class ViewMetaData {
 				command.append(" ");
 				commands.add(command.toString());
 				log.debug("Commmand: {}",command);
-				command = null;
+				command = new StringBuilder();
 			} else {
 				command.append(line);
 				command.append("\n");
@@ -79,6 +76,8 @@ public class ViewMetaData {
 		if(StringUtils.isNotEmpty(command.toString()))  {
 			commands.add(command.toString());
 			log.debug("Commmand: {}",command);
+		} else {
+			log.debug("Skipping empty command");
 		}
 		this.viewQueryRawSQL = "cleared";
 		return commands.toArray(new String[0]);
