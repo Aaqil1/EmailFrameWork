@@ -1,12 +1,15 @@
 package com.cantor.cpstools.sqlrunner.formatter;
 
 import java.sql.ResultSet;
+import java.util.regex.Pattern;
 
 import com.cantor.cpstools.sqlrunner.ViewExecution;
 import com.cantor.cpstools.sqlrunner.ViewMetaData;
 
 public interface OutputFormatter {
 
+	public static final String dataColumnWithFormatData = "formatMetaData"; 
+	
 	public void init(ViewExecution ve) throws Exception;
 	
 	public void processResults(ResultSet results, ViewExecution ve, ViewMetaData vmd) throws Exception;

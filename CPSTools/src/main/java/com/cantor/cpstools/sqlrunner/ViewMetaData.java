@@ -25,7 +25,6 @@ public class ViewMetaData {
 
 	@Setter(AccessLevel.NONE) private DataSourceMetaData viewDataSource;
 	
-	//@Builder.ObtainVia(method = "parseQueries") 
 	@Setter(AccessLevel.NONE) private String[] viewQueries; 
 	
 	@Getter(AccessLevel.NONE) @Setter(AccessLevel.NONE) private String viewQueryRawSQL;
@@ -44,7 +43,7 @@ public class ViewMetaData {
 	@Setter(AccessLevel.PROTECTED) @Builder.Default private boolean SqlQueryFullLineDelimiter = false;
 	
 	protected String[] parseQueries() throws IOException {
-		log.error("======================parseQueries=================");;
+		log.info("======================parseQueries=================");;
 		ArrayList<String> commands = new ArrayList<String>();
 		
 		StringBuilder command = null;	

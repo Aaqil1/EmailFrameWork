@@ -5,10 +5,8 @@ import java.lang.reflect.Field;
 import java.nio.charset.Charset;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.io.FileUtils;
@@ -18,41 +16,40 @@ import org.springframework.beans.factory.config.YamlProcessor.ResolutionMethod;
 import org.springframework.core.io.FileSystemResource;
 
 import com.cantor.cpstools.sqlrunner.datasource.DataSourceMetaData;
-import com.cantor.cpstools.sqlrunner.output.ViewOutput;
 
-import lombok.AccessLevel;
 import lombok.Builder;
-import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
 import lombok.NonNull;
-import lombok.Setter;
+import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
 
 // there must be a better way to do this.
 
-@Data
 @Builder
 @Slf4j
+@ToString
+@EqualsAndHashCode
 public class ProcessInfo {
 
 	// @formatter:off
-	@Setter(AccessLevel.NONE) private String yamlConfig;
-	@Setter(AccessLevel.NONE) private Map<String, Object> yamlConfigMap;
-	@Setter(AccessLevel.NONE) private File viewBaseDir;
+	@Getter private String yamlConfig;
+	@Getter private Map<String, Object> yamlConfigMap;
+	@Getter private File viewBaseDir;
 
-	@Setter(AccessLevel.NONE) @Builder.Default private String resultSetTitle = "";
-	@Setter(AccessLevel.NONE) @Builder.Default private Date resultSetRuntime = new Date();
-	@Setter(AccessLevel.NONE) @Builder.Default private Date resultSetDate = new Date();
+	@Getter @Builder.Default private String resultSetTitle = "";
+	@Getter @Builder.Default private Date resultSetRuntime = new Date();
+	@Getter @Builder.Default private Date resultSetDate = new Date();
 	
-	@Setter(AccessLevel.NONE) private String mailFrom;
-	@Setter(AccessLevel.NONE) private String mailTo;
-	@Setter(AccessLevel.NONE) private String mailCc;
-	@Setter(AccessLevel.NONE) private String mailBcc;
-	@Setter(AccessLevel.NONE) private String mailSubject;
-	@Setter(AccessLevel.NONE) private boolean mailSendEmpty;
+	@Getter private String mailFrom;
+	@Getter private String mailTo;
+	@Getter private String mailCc;
+	@Getter private String mailBcc;
+	@Getter private String mailSubject;
+	@Getter private boolean mailSendEmpty;
 	
+	@Getter private final Map<String,ViewMetaData> views = new LinkedHashMap<String,ViewMetaData>();
 	private final Map<String,DataSourceMetaData> datasources = new LinkedHashMap<String,DataSourceMetaData>();
-	private final Map<String,ViewMetaData> views = new LinkedHashMap<String,ViewMetaData>();
-	private final List<ViewOutput> viewOutputs = new ArrayList<ViewOutput>();
 	// @formatter:on
 
 	

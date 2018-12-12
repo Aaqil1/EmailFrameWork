@@ -19,6 +19,7 @@ repositories {
     maven { url 'http://usitdweb-vd1:8080/archiva/repository/3rdPartyLocal/' }
 }
 
+
 dependencies {
 	annotationProcessor("org.projectlombok:lombok:1.18.0")
 	

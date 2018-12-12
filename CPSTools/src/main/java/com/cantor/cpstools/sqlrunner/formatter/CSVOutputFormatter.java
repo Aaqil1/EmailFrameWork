@@ -40,12 +40,20 @@ public class CSVOutputFormatter implements OutputFormatter {
 		int cols = md.getColumnCount();
 		for (int i = 1; i <= cols; i++) {
 			String name = md.getColumnLabel(i);
+			if(StringUtils.equals(dataColumnWithFormatData, name)) {
+				continue;
+			}
+
 			wOut.write(name);
 			wOut.write(DELIMITER);
 		}
 		wOut.write(LINEEND);
 		while (results.next()) {
 			for (int i = 1; i <= cols; i++) {
+				String name = md.getColumnLabel(i);
+				if(StringUtils.equals(dataColumnWithFormatData, name)) {
+					continue;
+				}
 				String value = results.getString(i);
 				wOut.write(StringUtils.remove(StringUtils.stripToEmpty(value), DELIMITER));
 				wOut.write(DELIMITER);

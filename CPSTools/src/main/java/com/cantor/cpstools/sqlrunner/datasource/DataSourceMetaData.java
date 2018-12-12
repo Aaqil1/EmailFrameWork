@@ -4,28 +4,29 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 
-import lombok.AccessLevel;
 import lombok.Builder;
-import lombok.Data;
-import lombok.Setter;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
 
-@Data
 @Builder
 @Slf4j
+@ToString
+@EqualsAndHashCode
 public class DataSourceMetaData {
 
-	@Setter(AccessLevel.NONE) private String id;
+	@Getter private String id;
 
-	@Setter(AccessLevel.NONE) private String jdbcDriverClass;
-	@Setter(AccessLevel.NONE) private String jdbcURL;
-	@Setter(AccessLevel.NONE) private String jdbcDbUser;
-	@Setter(AccessLevel.NONE) private String jdbcDbPass;
+	@Getter private String jdbcDriverClass;
+	@Getter private String jdbcURL;
+	@Getter private String jdbcDbUser;
+	@Getter private String jdbcDbPass;
 	
-	@Setter(AccessLevel.NONE) @Builder.Default boolean autoCommit = true;
-	@Setter(AccessLevel.NONE) @Builder.Default boolean stopOnError = true;
-	@Setter(AccessLevel.NONE) @Builder.Default int resultSetType = ResultSet.TYPE_FORWARD_ONLY;
-	@Setter(AccessLevel.NONE) @Builder.Default int resultSetConcurrency = ResultSet.CONCUR_READ_ONLY;
+	@Getter @Builder.Default boolean autoCommit = true;
+	@Getter @Builder.Default boolean stopOnError = true;
+	@Getter @Builder.Default int resultSetType = ResultSet.TYPE_FORWARD_ONLY;
+	@Getter @Builder.Default int resultSetConcurrency = ResultSet.CONCUR_READ_ONLY;
 	
 	//TODO pooling or at least caching
 	synchronized

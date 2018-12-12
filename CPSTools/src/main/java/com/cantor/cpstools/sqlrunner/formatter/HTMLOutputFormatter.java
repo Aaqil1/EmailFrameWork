@@ -113,26 +113,42 @@ public class HTMLOutputFormatter implements OutputFormatter {
 		wOut.write("<tr>");
 
 		ResultSetMetaData md = rs.getMetaData();
+		
 		int cols = md.getColumnCount();
 		for (int i = 1; i <= cols; i++) {
 			String name = md.getColumnLabel(i);
-			wOut.write("<th scope=\"col\">");
-			wOut.write(name);
-			wOut.write("</th>");
+			if(StringUtils.equals(dataColumnWithFormatData, name)) {
+				continue;
+			} else {
+				wOut.write("<th scope=\"col\">");
+				wOut.write(name);
+				wOut.write("</th>");
+			}
 		}
 		wOut.write("</tr>\n");
 		wOut.write("</thead>");
 		wOut.write("<tbody>");
 		while (rs.next()) {
-			wOut.write("<tr>");
+			
+			String tr_format = "";
+			
+			StringBuilder sb = new StringBuilder();
 			for (int i = 1; i <= cols; i++) {
 				String name = md.getColumnLabel(i);
 				String value = rs.getString(i);
-				wOut.write("<td data-label=\"" + name + "\">");
-				wOut.write(StringUtils.defaultString(StringUtils.stripToNull(value), "&nbsp;"));
-				wOut.write("</td>");
+				if(StringUtils.equals(dataColumnWithFormatData, name)) {
+					tr_format = value; 
+				} else {
+					sb.append("<td data-label=\"" + name + "\">");
+					sb.append(StringUtils.defaultString(StringUtils.stripToNull(value), "&nbsp;"));
+					sb.append("</td>");
+				}
 			}
-			wOut.write("</tr>\n");
+			sb.append("</tr>\n");
+
+			wOut.write("<tr "+tr_format+">");
+			wOut.write(sb.toString());
+			
 			out.incrementResultCount();
 		}
 		wOut.write("</tbody>");
