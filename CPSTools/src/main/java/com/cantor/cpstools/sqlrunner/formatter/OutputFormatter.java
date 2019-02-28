@@ -1,7 +1,10 @@
 package com.cantor.cpstools.sqlrunner.formatter;
 
 import java.sql.ResultSet;
-import java.util.regex.Pattern;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
+import java.sql.Types;
+import java.text.DecimalFormat;
 
 import com.cantor.cpstools.sqlrunner.ViewExecution;
 import com.cantor.cpstools.sqlrunner.ViewMetaData;
@@ -21,4 +24,14 @@ public interface OutputFormatter {
 	public void outputEmptyMessage(ViewExecution ve, ViewMetaData vmd) throws Exception;
 	
 	public void close(ViewExecution ve) throws Exception;
+	
+	default String getColumnValueAsString(ResultSet rs, int column) throws SQLException {
+		String stringValue = rs.getString(column);
+		ResultSetMetaData rsmd = rs.getMetaData();
+		if( rsmd.getColumnType(column) == Types.NUMERIC ) {
+			DecimalFormat df = new DecimalFormat();
+			return df.format(rs.getDouble(column));
+		}
+		return stringValue;
+	}
 }

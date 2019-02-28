@@ -135,7 +135,7 @@ public class HTMLOutputFormatter implements OutputFormatter {
 			StringBuilder sb = new StringBuilder();
 			for (int i = 1; i <= cols; i++) {
 				String name = md.getColumnLabel(i);
-				String value = rs.getString(i);
+				String value = getColumnValueAsString(rs,i);
 				if(StringUtils.equals(dataColumnWithFormatData, name)) {
 					tr_format = value; 
 				} else {

@@ -54,7 +54,7 @@ public class CSVOutputFormatter implements OutputFormatter {
 				if(StringUtils.equals(dataColumnWithFormatData, name)) {
 					continue;
 				}
-				String value = results.getString(i);
+				String value = getColumnValueAsString(results,i);
 				wOut.write(StringUtils.remove(StringUtils.stripToEmpty(value), DELIMITER));
 				wOut.write(DELIMITER);
 			}
