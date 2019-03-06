@@ -4,7 +4,9 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.text.DateFormat;
 import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
 
 import com.cantor.cpstools.sqlrunner.ViewExecution;
 import com.cantor.cpstools.sqlrunner.ViewMetaData;
@@ -25,12 +27,25 @@ public interface OutputFormatter {
 	
 	public void close(ViewExecution ve) throws Exception;
 	
+	
+	// DbUtils or something might be better
 	default String getColumnValueAsString(ResultSet rs, int column) throws SQLException {
 		String stringValue = rs.getString(column);
 		ResultSetMetaData rsmd = rs.getMetaData();
 		if( rsmd.getColumnType(column) == Types.NUMERIC ) {
 			DecimalFormat df = new DecimalFormat();
 			return df.format(rs.getDouble(column));
+		} else if( rsmd.getColumnType(column) == Types.BOOLEAN || rsmd.getColumnType(column) == Types.BIT ) {
+			return Boolean.toString(rs.getBoolean(column));
+		} else if( rsmd.getColumnType(column) == Types.DATE ) {
+			DateFormat df = new SimpleDateFormat("yyyy-MMM-dd");
+			return df.format(rs.getDate(column));
+		} else if( rsmd.getColumnType(column) == Types.TIME ) {
+			DateFormat df = new SimpleDateFormat("HH:mm:ss");
+			return df.format(rs.getTime(column));
+		} else if( rsmd.getColumnType(column) == Types.TIMESTAMP ) {
+			DateFormat df = new SimpleDateFormat("yyyy-MMM-dd HH:mm:ss");
+			return df.format(rs.getTimestamp(column));
 		}
 		return stringValue;
 	}
