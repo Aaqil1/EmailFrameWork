@@ -8,6 +8,8 @@ import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 
+import org.apache.commons.lang3.StringUtils;
+
 import com.cantor.cpstools.sqlrunner.ViewExecution;
 import com.cantor.cpstools.sqlrunner.ViewMetaData;
 
@@ -31,6 +33,7 @@ public interface OutputFormatter {
 	// DbUtils or something might be better
 	default String getColumnValueAsString(ResultSet rs, int column) throws SQLException {
 		String stringValue = rs.getString(column);
+		if( StringUtils.isBlank(stringValue)) return "";
 		ResultSetMetaData rsmd = rs.getMetaData();
 		if( rsmd.getColumnType(column) == Types.NUMERIC ) {
 			DecimalFormat df = new DecimalFormat();
