@@ -36,19 +36,27 @@ public interface OutputFormatter {
 		if( StringUtils.isBlank(stringValue)) return "";
 		ResultSetMetaData rsmd = rs.getMetaData();
 		if( rsmd.getColumnType(column) == Types.NUMERIC ) {
+			Double v = rs.getDouble(column);
 			DecimalFormat df = new DecimalFormat();
-			return df.format(rs.getDouble(column));
+			return df.format(v);
 		} else if( rsmd.getColumnType(column) == Types.BOOLEAN || rsmd.getColumnType(column) == Types.BIT ) {
-			return Boolean.toString(rs.getBoolean(column));
+			Boolean v = rs.getBoolean(column);
+			return Boolean.toString(v);
 		} else if( rsmd.getColumnType(column) == Types.DATE ) {
+			java.sql.Date v = rs.getDate(column);
+			if( v == null ) return "";
 			DateFormat df = new SimpleDateFormat("yyyy-MMM-dd");
-			return df.format(rs.getDate(column));
+			return df.format(v);
 		} else if( rsmd.getColumnType(column) == Types.TIME ) {
+			java.sql.Time v = rs.getTime(column);
+			if( v == null ) return "";
 			DateFormat df = new SimpleDateFormat("HH:mm:ss");
-			return df.format(rs.getTime(column));
+			return df.format(v);
 		} else if( rsmd.getColumnType(column) == Types.TIMESTAMP ) {
+			java.sql.Timestamp v = rs.getTimestamp(column);
+			if( v == null ) return "";
 			DateFormat df = new SimpleDateFormat("yyyy-MMM-dd HH:mm:ss");
-			return df.format(rs.getTimestamp(column));
+			return df.format(v);
 		}
 		return stringValue;
 	}
