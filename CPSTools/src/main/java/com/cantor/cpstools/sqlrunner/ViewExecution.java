@@ -1,10 +1,10 @@
 package com.cantor.cpstools.sqlrunner;
 
 import java.io.IOException;
-import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -65,13 +65,13 @@ public class ViewExecution {
 		int rsType  = vm.getViewDataSource().getResultSetType();
 		int rsConcurr = vm.getViewDataSource().getResultSetConcurrency();
 		
-		CallableStatement statement = conn.prepareCall(command, rsType, rsConcurr);
+		Statement statement = conn.createStatement(rsType, rsConcurr);
 		boolean hadResult = false;
 
 		log.info("Executing Command:\n---Begin---\n{}\n---End---", command);
-		ResultSet rs = null;
+		boolean hasResultSet = false;
 		try {
-			rs = statement.executeQuery();
+			hasResultSet = statement.execute(command);
 		} catch (SQLException e) {
 			log.error("Error {}", e.toString(), e);
 			if (vm.getViewDataSource().isStopOnError()) {
@@ -83,7 +83,8 @@ public class ViewExecution {
 			conn.commit();
 		}
 
-		if (rs != null && rs.isBeforeFirst()) {
+		ResultSet rs = statement.getResultSet();
+		if (hasResultSet && rs != null && rs.isBeforeFirst()) {
 			ve.getOutputFormatter().processResults(rs, ve, vm);
 			hadResult = true;
 			log.info("Results processed for this command");
