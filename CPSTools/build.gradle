@@ -61,6 +61,7 @@ dependencies {
 	// https://mvnrepository.com/artifact/com.microsoft.sqlserver/mssql-jdbc
 	runtime group: 'com.microsoft.sqlserver', name: 'mssql-jdbc', version: '6.4.0.jre8'
 
+
 //	runtime('com.microsoft.sqlserver:mssql-jdbc')
 
 }
