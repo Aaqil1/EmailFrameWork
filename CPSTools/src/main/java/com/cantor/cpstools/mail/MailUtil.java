@@ -35,7 +35,7 @@ public class MailUtil {
 		JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
 		String defaultMailhost = "localhost"; // better on linux servers as they will have smarter local configs
 	    if( SystemUtils.IS_OS_WINDOWS ) {
-	    	defaultMailhost = "tbcfsapp-vp2";
+	    	defaultMailhost = "mailhost.na.ad.espeed.com";
 	    }
 	    mailSender.setHost(System.getProperty("MailUtil.server",defaultMailhost));
 	    mailSender.setPort(Integer.parseInt(System.getProperty("MailUtil.server-port", "25")));

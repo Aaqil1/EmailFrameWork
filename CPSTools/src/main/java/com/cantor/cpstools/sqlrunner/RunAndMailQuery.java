@@ -12,6 +12,7 @@ import com.cantor.cpstools.mail.MailUtil.MailAttachment;
 import com.cantor.cpstools.sqlrunner.formatter.CSVOutputFormatter;
 import com.cantor.cpstools.sqlrunner.formatter.HTMLOutputFormatter;
 import com.cantor.cpstools.sqlrunner.formatter.OutputFormatter;
+import com.cantor.cpstools.sqlrunner.formatter.XLSXOutputFormatter;
 import com.cantor.cpstools.sqlrunner.output.BasicViewOutput;
 import com.cantor.cpstools.sqlrunner.output.ViewOutput;
 import com.google.common.collect.ListMultimap;
@@ -102,6 +103,9 @@ public class RunAndMailQuery {
 		OutputFormatter formatter;
 		
 		switch (formatString) {
+        case "xlsx":
+            formatter = new XLSXOutputFormatter(out);
+            break;
 		case "csv":
 			formatter = new CSVOutputFormatter(out);
 			break;
