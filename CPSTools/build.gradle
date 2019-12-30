@@ -15,8 +15,8 @@ apply plugin: 'java'
 
 // In this section you declare where to find the dependencies of your project
 repositories {
-	mavenCentral()
-    maven { url 'http://usitdweb-vd1:8080/archiva/repository/3rdPartyLocal/' }
+    maven { url "https://nexus.us.prod.cad.local/repository/maven-central/" }
+    maven { url "https://nexus.us.prod.cad.local/repository/maven-cantor-equity-3rdParty/" }
 }
 
 
@@ -26,31 +26,25 @@ dependencies {
 	compile group: 'org.projectlombok', name: 'lombok', version: '1.18.10'
 
 	// https://mvnrepository.com/artifact/org.slf4j/slf4j-api
-	compile group: 'org.slf4j', name: 'slf4j-api', version: '1.7.25'
+	compile group: 'org.slf4j', name: 'slf4j-api', version: '1.7.30'
     compile group: 'ch.qos.logback', name:'logback-classic', version: '1.2.3'
     compile group: 'ch.qos.logback', name:'logback-core', version: '1.2.3'
  
 	 // https://mvnrepository.com/artifact/org.apache.commons/commons-lang3
 	compile group: 'org.apache.commons', name: 'commons-lang3', version: '3.9'
 	
-	compile group: 'org.yaml', name: 'snakeyaml', version: '1.22'
+	compile group: 'org.yaml', name: 'snakeyaml', version: '1.25'
 	
-	compile group: 'org.springframework', name: 'spring-core', version: '5.0.8.RELEASE'
-	compile group: 'org.springframework', name: 'spring-context', version: '5.0.8.RELEASE'
-	compile group: 'org.springframework', name: 'spring-context-support', version: '5.0.8.RELEASE'
-	compile group: 'org.springframework', name: 'spring-jdbc', version: '5.0.8.RELEASE'
+	compile group: 'org.springframework', name: 'spring-core', version: '5.0.15.RELEASE'
+	compile group: 'org.springframework', name: 'spring-context', version: '5.0.15.RELEASE'
+	compile group: 'org.springframework', name: 'spring-context-support', version: '5.0.15.RELEASE'
+	compile group: 'org.springframework', name: 'spring-jdbc', version: '5.0.15.RELEASE'
 	compile group: 'javax.mail', name: 'mail', version: '1.5.0-b01'
 	
-	compile 'com.google.guava:guava:26.0-jre'
-	
-	// https://mvnrepository.com/artifact/org.apache.velocity/velocity
-	//compile group: 'org.apache.velocity', name: 'velocity', version: '1.7'
-
-	//runtime("com.sybase:jconn4:16.0")
+	compile 'com.google.guava:guava:28.1-jre'
 	
 	// https://mvnrepository.com/artifact/org.apache.commons/commons-csv
-	compile group: 'org.apache.commons', name: 'commons-csv', version: '1.6'
-	
+	compile group: 'org.apache.commons', name: 'commons-csv', version: '1.7'
 	
 	// https://mvnrepository.com/artifact/commons-cli/commons-cli
 	compile group: 'commons-cli', name: 'commons-cli', version: '1.4'
@@ -63,21 +57,12 @@ dependencies {
    	// https://mvnrepository.com/artifact/org.apache.poi/poi-ooxml
     compile group: 'org.apache.poi', name: 'poi-ooxml', version: '4.1.1'
 	
-
-	// https://mvnrepository.com/artifact/com.microsoft.sqlserver/mssql-jdbc
-	runtime group: 'com.microsoft.sqlserver', name: 'mssql-jdbc', version: '6.4.0.jre8'
-
-
-//	runtime('com.microsoft.sqlserver:mssql-jdbc')
-
+	compile("com.microsoft.sqlserver:mssql-jdbc:7.4.1.jre8")
+    compile("com.sybase:jconn4:16.0")
+    compile("org.postgresql:postgresql:42.2.9")    
 }
 
-
 jar {
-    /*manifest {
-        attributes "Main-Class": "com.baeldung.fatjar.Application"
-    }*/
- 
     from {
         configurations.compile.collect { it.isDirectory() ? it : zipTree(it) }
     }
