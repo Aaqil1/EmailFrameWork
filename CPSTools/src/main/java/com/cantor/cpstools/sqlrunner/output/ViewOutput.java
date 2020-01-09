@@ -1,5 +1,6 @@
 package com.cantor.cpstools.sqlrunner.output;
 
+import java.io.File;
 import java.io.OutputStream;
 
 public interface ViewOutput {
@@ -12,6 +13,6 @@ public interface ViewOutput {
 	
 	public OutputStream getOutputStream();
 	
-	public byte[] getViewData();
+	public File getViewData();
 
 }

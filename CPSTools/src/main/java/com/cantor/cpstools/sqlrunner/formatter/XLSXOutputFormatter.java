@@ -3,19 +3,25 @@ package com.cantor.cpstools.sqlrunner.formatter;
 import java.io.OutputStream;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
+import java.sql.Types;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.BuiltinFormats;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.DataFormat;
 import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFColor;
 import org.apache.poi.xssf.usermodel.XSSFFont;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.jdbc.support.JdbcUtils;
 
 import com.cantor.cpstools.sqlrunner.ViewExecution;
 import com.cantor.cpstools.sqlrunner.ViewMetaData;
@@ -74,24 +80,27 @@ public class XLSXOutputFormatter implements OutputFormatter {
             headerCell.setCellStyle(headerStyle);
             cellNum++;
         }
-
+        
         CellStyle strDataStyle = workbook.createCellStyle();
         strDataStyle.setWrapText(true);
         strDataStyle.setDataFormat((short)BuiltinFormats.getBuiltinFormat("0"));
         
-//        CellStyle intDataStyle = workbook.createCellStyle();
-//        intDataStyle.setDataFormat((short)BuiltinFormats.getBuiltinFormat("1"));
-//
-//        CellStyle numericDataStyle = workbook.createCellStyle();
-//        numericDataStyle.setDataFormat((short)BuiltinFormats.getBuiltinFormat("4"));
-//
-//        CellStyle dateDataStyle = workbook.createCellStyle();
-//        dateDataStyle.setDataFormat((short)BuiltinFormats.getBuiltinFormat("0xf"));
-//
-//        CellStyle dateTimeDataStyle = workbook.createCellStyle();
-//        dateTimeDataStyle.setDataFormat((short)BuiltinFormats.getBuiltinFormat("0x16"));
+        CellStyle intDataStyle = workbook.createCellStyle();
+        DataFormat intDataFormat = workbook.createDataFormat();
+        intDataStyle.setDataFormat(intDataFormat.getFormat("#,##0"));
 
-        
+        CellStyle numericDataStyle = workbook.createCellStyle();
+        DataFormat numericDataFormat = workbook.createDataFormat();
+        numericDataStyle.setDataFormat(numericDataFormat.getFormat("#,##0.00;[Red](#,##0.00)"));
+
+        CellStyle dateDataStyle = workbook.createCellStyle();
+        DataFormat dateDataFormat = workbook.createDataFormat();
+        dateDataStyle.setDataFormat(dateDataFormat.getFormat("dd-mmm-yy"));
+
+        CellStyle dateTimeDataStyle = workbook.createCellStyle();
+        DataFormat dateTimeDataFormat = workbook.createDataFormat();
+        dateTimeDataStyle.setDataFormat(dateTimeDataFormat.getFormat("dd-mmm-yy h:mm"));
+
         int rowNum = 1;
         while (results.next()) {
             Row row = sheet.createRow(rowNum);
@@ -100,44 +109,44 @@ public class XLSXOutputFormatter implements OutputFormatter {
             for (int i = 1; i <= cols; i++) {
                 String name = md.getColumnLabel(i);
                 
-                
                 if (StringUtils.equals(dataColumnWithFormatData, name)) {
                     continue;
                 }
                 Cell cell = row.createCell(cellNum);
                 
-// dont have time for this crap
-//                if( Types.INTEGER == md.getColumnType(i) ) {
-//                    int d = results.getInt(i);
-//                    cell.setCellValue(d);
-//                    cell.setCellStyle(intDataStyle);
-//                } else if( JdbcUtils.isNumeric(md.getColumnType(i)) ) {
-//                    double d = results.getDouble(i);
-//                    cell.setCellValue(d);
-//                    cell.setCellStyle(numericDataStyle);
-//                } else if( Types.DATE == md.getColumnType(i)) {
-//                    java.sql.Date d = results.getDate(i);
-//                    if( d == null ) {
-//                        cell.setCellValue((LocalDate)null);
-//                    } else {
-//                        cell.setCellValue(d.toLocalDate());
-//                    }
-//                    cell.setCellStyle(dateDataStyle);
-//                } else if( Types.TIMESTAMP == md.getColumnType(i)) {
-//                    java.sql.Timestamp d = results.getTimestamp(i);
-//                    if( d == null ) {
-//                        cell.setCellValue((LocalDateTime)null);
-//                    } else {
-//                        cell.setCellValue(d.toLocalDateTime());
-//                    }
-//                    cell.setCellStyle(dateTimeDataStyle);
-//                } else if( Types.BOOLEAN == md.getColumnType(i)) {
-//                    boolean d = results.getBoolean(i);
-//                    cell.setCellValue(d);
-//                } else {
+                log.trace("{} - {}", md.getColumnName(i), md.getColumnTypeName(i));
+                
+                if( Types.INTEGER == md.getColumnType(i) ) {
+                    int d = results.getInt(i);
+                    cell.setCellStyle(intDataStyle);
+                    cell.setCellValue(d);
+                } else if( Types.BOOLEAN == md.getColumnType(i) || Types.BIT == md.getColumnType(i)) {
+                    boolean d = results.getBoolean(i);
+                    cell.setCellValue(d);
+                } else if( Types.DATE == md.getColumnType(i)) {
+                    java.sql.Date d = results.getDate(i);
+                    if( d == null ) {
+                        cell.setCellValue((LocalDate)null);
+                    } else {
+                        cell.setCellValue(d.toLocalDate());
+                    }
+                    cell.setCellStyle(dateDataStyle);
+                } else if( Types.TIMESTAMP == md.getColumnType(i)) {
+                    java.sql.Timestamp d = results.getTimestamp(i);
+                    if( d == null ) {
+                        cell.setCellValue((LocalDateTime)null);
+                    } else {
+                        cell.setCellValue(d.toLocalDateTime());
+                    }
+                    cell.setCellStyle(dateTimeDataStyle);
+                } else if( JdbcUtils.isNumeric(md.getColumnType(i)) ) {
+                    double d = results.getDouble(i);
+                    cell.setCellStyle(numericDataStyle);
+                    cell.setCellValue(d);
+                } else {
                     cell.setCellValue(getColumnValueAsString(results, i));
                     cell.setCellStyle(strDataStyle);
-//                }
+                }
 
                 cellNum++;
             }
@@ -145,14 +154,17 @@ public class XLSXOutputFormatter implements OutputFormatter {
             rowNum++;
         }
 
-        cols = md.getColumnCount();
-        for( int i = 0; i < cols; i++) {
+        //enable filtering
+        sheet.setAutoFilter(new CellRangeAddress(0, 0, 0, md.getColumnCount()));
+
+        //freeze first row
+        sheet.createFreezePane(0, 1);
+        
+        //autosize columns
+        for( int i = 0; i < md.getColumnCount(); i++) {
             sheet.autoSizeColumn(i);
         }
-        
-        workbook.write(this.os);
-        this.os.flush();
-        //workbook.close();
+
     }
 
     @Override
@@ -173,6 +185,8 @@ public class XLSXOutputFormatter implements OutputFormatter {
 
     @Override
     public void close(ViewExecution ve) throws Exception {
+        this.workbook.write(this.os);
+        this.workbook.close();
         this.os.flush();
         this.os.close();
     }

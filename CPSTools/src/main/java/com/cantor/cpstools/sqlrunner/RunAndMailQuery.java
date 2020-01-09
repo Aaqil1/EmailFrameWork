@@ -4,8 +4,9 @@ package com.cantor.cpstools.sqlrunner;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.FileSystemResource;
 
 import com.cantor.cpstools.mail.MailUtil;
 import com.cantor.cpstools.mail.MailUtil.MailAttachment;
@@ -77,7 +78,8 @@ public class RunAndMailQuery {
 			if( StringUtils.equals(ve.getOutputGroup(),"emailbody") ) {
 				if( ve.getViewOutput().getResultCount() > 0) {
 					log.info("Has EMAIL BODY results...");
-					emailBody = new String(ve.getViewOutput().getViewData());
+					
+					emailBody = FileUtils.readFileToString(ve.getViewOutput().getViewData());
 				}
 			} else {
 				String filename = ve.getOutputGroup()+"."+ve.getOutputFormat();
@@ -86,7 +88,7 @@ public class RunAndMailQuery {
 					continue;
 				}
 				log.info("Adding email attachment - {}",filename);
-				attachments.add(MailAttachment.builder().filename(filename).inputStreamSource(new ByteArrayResource(ve.getViewOutput().getViewData())).build());
+				attachments.add(MailAttachment.builder().filename(filename).inputStreamSource(new FileSystemResource(ve.getViewOutput().getViewData())).build());
 			}
 		}
 
