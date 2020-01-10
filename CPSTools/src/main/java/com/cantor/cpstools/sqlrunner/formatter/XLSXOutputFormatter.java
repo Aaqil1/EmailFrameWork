@@ -17,6 +17,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.ss.util.WorkbookUtil;
 import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFColor;
 import org.apache.poi.xssf.usermodel.XSSFFont;
@@ -35,7 +36,6 @@ public class XLSXOutputFormatter implements OutputFormatter {
     private ViewOutput out;
     private OutputStream os;
     private Workbook workbook;
-    private Sheet sheet;
 
     @SuppressWarnings("unused")
     private XLSXOutputFormatter() {
@@ -45,15 +45,17 @@ public class XLSXOutputFormatter implements OutputFormatter {
         this.out = out;
         this.os = out.getOutputStream();
         this.workbook = new XSSFWorkbook();
-        this.sheet = workbook.createSheet("Report");
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     public void processResults(ResultSet results, ViewExecution ve, ViewMetaData vmd) throws Exception {
         log.info("Processing results for {}, {}, {}", vmd.getId(), vmd.getOutputFormat(), vmd.getOutputGrouping());
-
+    
+        Sheet sheet  = this.createSheet(vmd);
+        
         Row header = sheet.createRow(0);
-
+        
         // header style
         CellStyle headerStyle = workbook.createCellStyle();
         XSSFColor cantorBlue = new XSSFColor(new java.awt.Color(00,33,99));
@@ -84,6 +86,7 @@ public class XLSXOutputFormatter implements OutputFormatter {
         CellStyle strDataStyle = workbook.createCellStyle();
         strDataStyle.setWrapText(true);
         strDataStyle.setDataFormat((short)BuiltinFormats.getBuiltinFormat("0"));
+        //strDataStyle.setShrinkToFit(true);
         
         CellStyle intDataStyle = workbook.createCellStyle();
         DataFormat intDataFormat = workbook.createDataFormat();
@@ -101,17 +104,18 @@ public class XLSXOutputFormatter implements OutputFormatter {
         DataFormat dateTimeDataFormat = workbook.createDataFormat();
         dateTimeDataStyle.setDataFormat(dateTimeDataFormat.getFormat("dd-mmm-yy h:mm"));
 
-        int rowNum = 1;
+        int rowPlusHeaderCount = 1;
+        int visibleColumnCount = 0;
         while (results.next()) {
-            Row row = sheet.createRow(rowNum);
+            Row row = sheet.createRow(rowPlusHeaderCount);
 
             cellNum = 0;
             for (int i = 1; i <= cols; i++) {
                 String name = md.getColumnLabel(i);
-                
                 if (StringUtils.equals(dataColumnWithFormatData, name)) {
                     continue;
                 }
+                visibleColumnCount++;
                 Cell cell = row.createCell(cellNum);
                 
                 log.trace("{} - {}", md.getColumnName(i), md.getColumnTypeName(i));
@@ -144,14 +148,14 @@ public class XLSXOutputFormatter implements OutputFormatter {
                     cell.setCellStyle(numericDataStyle);
                     cell.setCellValue(d);
                 } else {
-                    cell.setCellValue(getColumnValueAsString(results, i));
                     cell.setCellStyle(strDataStyle);
+                    cell.setCellValue(getColumnValueAsString(results, i));
                 }
 
                 cellNum++;
             }
             out.incrementResultCount();
-            rowNum++;
+            rowPlusHeaderCount++;
         }
 
         //enable filtering
@@ -161,7 +165,7 @@ public class XLSXOutputFormatter implements OutputFormatter {
         sheet.createFreezePane(0, 1);
         
         //autosize columns
-        for( int i = 0; i < md.getColumnCount(); i++) {
+        for( int i = 0; i < visibleColumnCount; i++) {
             sheet.autoSizeColumn(i);
         }
 
@@ -174,6 +178,7 @@ public class XLSXOutputFormatter implements OutputFormatter {
     @Override
     public void outputEmptyMessage(ViewExecution ve, ViewMetaData vmd) throws Exception {
         log.info("Logging EMPTY results for {}, {}, {}", vmd.getId(), vmd.getOutputFormat(), vmd.getOutputGrouping());
+        Sheet sheet  = this.createSheet(vmd);
         Row row = sheet.createRow(0);
         Cell cell = row.createCell(0);
         if (StringUtils.isNotEmpty(vmd.getViewTitle())) {
@@ -185,10 +190,26 @@ public class XLSXOutputFormatter implements OutputFormatter {
 
     @Override
     public void close(ViewExecution ve) throws Exception {
+        this.workbook.setActiveSheet(0);
         this.workbook.write(this.os);
         this.workbook.close();
         this.os.flush();
         this.os.close();
+    }
+    
+    private Sheet createSheet(ViewMetaData vmd) {
+        String view = StringUtils.defaultIfEmpty(vmd.getViewTitle(), vmd.getId());
+        String baseTitle = WorkbookUtil.createSafeSheetName(view);
+        String title = baseTitle;
+        int count = 1;
+        while(this.workbook.getSheet(title) != null) {
+            title = WorkbookUtil.createSafeSheetName(new StringBuffer().append(count).append('_').append(baseTitle).toString());
+            count++;
+        }
+        log.info("Creating sheetname {}", title);
+        Sheet sheet  = workbook.createSheet(title);
+        
+        return sheet;
     }
 
 }

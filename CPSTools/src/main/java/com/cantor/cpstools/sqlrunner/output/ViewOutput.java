@@ -15,4 +15,5 @@ public interface ViewOutput {
 	
 	public File getViewData();
 
+	public String getViewDataEncoding();
 }

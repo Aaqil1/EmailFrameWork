@@ -1,5 +1,6 @@
 package com.cantor.cpstools.sqlrunner.output;
 
+import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -21,11 +22,10 @@ public class BasicViewOutput implements ViewOutput {
 	@Getter(AccessLevel.PRIVATE)
 	@Setter(AccessLevel.PRIVATE)
 	private File tmpOutputFile;
+
+	@Builder.Default
+    private String viewDataEncoding = "UTF-8";
 	
-	// consider dumping this to filesystem instead of in memory
-	//
-	// apache ByteArrayOutputStream is more memory efficient for 
-	// constantly growing byte streams.
 	@Getter(lazy = true)
 	private final OutputStream outputStream = openOutput();
 	
@@ -44,11 +44,9 @@ public class BasicViewOutput implements ViewOutput {
             this.tmpOutputFile = File.createTempFile("viewOut", null);
             this.tmpOutputFile.deleteOnExit();
             log.info("Temp file = {}", this.tmpOutputFile);
-            return new FileOutputStream(this.tmpOutputFile);
+            return new BufferedOutputStream(new FileOutputStream(this.tmpOutputFile), 8192);
 	    } catch (IOException e) {
             throw new RuntimeException(e.toString(),e);
         }
 	}
-	
-	
 }

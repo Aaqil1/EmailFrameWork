@@ -71,15 +71,13 @@ public class RunAndMailQuery {
 		if(resultCount > 0) {
 			emailBody = "<html><body><pre>Please find results attached for "+pi.getResultSetTitle()+"...</pre></body></html>";
 		}
-
 		
 		List<MailAttachment> attachments = new ArrayList<MailAttachment>();
 		for(ViewExecution ve : execs) {
 			if( StringUtils.equals(ve.getOutputGroup(),"emailbody") ) {
 				if( ve.getViewOutput().getResultCount() > 0) {
 					log.info("Has EMAIL BODY results...");
-					
-					emailBody = FileUtils.readFileToString(ve.getViewOutput().getViewData());
+					emailBody = FileUtils.readFileToString(ve.getViewOutput().getViewData(), ve.getViewOutput().getViewDataEncoding());
 				}
 			} else {
 				String filename = ve.getOutputGroup()+"."+ve.getOutputFormat();
