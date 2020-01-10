@@ -1,0 +1,5 @@
+include:
+  - project: 'cfsecured/cantor-portal/cantor-portal-shared'
+    ref: master
+    file: '/ci-cd/.gitlab-ci-cantor-portal-lib.yml'
+  - local: '.gitlab-ci-project.yml'

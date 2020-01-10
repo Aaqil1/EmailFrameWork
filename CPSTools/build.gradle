@@ -14,8 +14,12 @@ plugins {
     id 'maven'
 }
 
+group = 'com.cantor.cpstools'
+version = '1.0'
 sourceCompatibility = 1.8
 targetCompatibility = 1.8
+archivesBaseName = "${rootProject.name}"
+
 
 // In this section you declare where to find the dependencies of your project
 repositories {
@@ -71,3 +75,47 @@ jar {
         configurations.compile.collect { it.isDirectory() ? it : zipTree(it) }
     }
 }
+
+def getNextReleaseVersion() {
+    def url = "${releasesUrl}" + project.group.toString().replace('.', '/') + "/" + project.archivesBaseName + "/maven-metadata.xml";
+    try {
+        def data = new URL(url).getText()
+        def currentVersion = project.version.toString();
+        println "Current version is ${currentVersion} looking for minor versions of this branch"
+        def maxVersion = Arrays.stream(data.split("\n"))
+                .filter({def l -> l.contains("<version>")})
+                .map({def l -> l.substring(l.indexOf("<version>") + "<version>".length(), l.indexOf("</version>"))})
+                .map({def l -> l.trim()})
+                .filter({def l -> l.startsWith(currentVersion)})
+                .map({def v -> v.substring(currentVersion.length() + 1)})
+                .mapToLong({def v -> Long.valueOf(v)})
+                .max().orElse(0);
+        println "Currently last minor version found is ${maxVersion}"
+        def nextVersion = currentVersion + "." + (maxVersion + 1).toString()
+        println "Next release version is " + nextVersion;
+        return nextVersion;
+    } catch (e) {
+        println e.toString()
+        return project.version.toString() + ".0";
+    }
+}
+
+uploadArchives {
+    repositories {
+        mavenDeployer {            
+            version = getNextReleaseVersion()
+            repository(url: "${releasesUrl}") {
+                authentication(userName: "${artifactory_user}", password: "${artifactory_password}")
+            }
+            pom {
+                project {
+                    parent {
+                        groupId "org.springframework.boot"
+                        artifactId "spring-boot-starter-parent"
+                        version "${springBootVersion}"
+                    }
+                }
+            }
+        }
+    }
+ }
