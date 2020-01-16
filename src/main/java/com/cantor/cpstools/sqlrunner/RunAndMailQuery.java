@@ -85,7 +85,8 @@ public class RunAndMailQuery {
 					log.info("No results in this attachment and hide-empty is true. Skipping {}...",filename);
 					continue;
 				}
-				log.info("Adding email attachment - {}",filename);
+				long fileSize = ve.getViewOutput().getViewData().length();
+				log.info("Adding email attachment {} (size: {})",filename, fileSize);
 				attachments.add(MailAttachment.builder().filename(filename).inputStreamSource(new FileSystemResource(ve.getViewOutput().getViewData())).build());
 			}
 		}
