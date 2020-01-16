@@ -13,15 +13,17 @@ import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.DataFormat;
 import org.apache.poi.ss.usermodel.FillPatternType;
+import org.apache.poi.ss.usermodel.Font;
+import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.ss.util.WorkbookUtil;
+import org.apache.poi.xssf.streaming.SXSSFRow;
+import org.apache.poi.xssf.streaming.SXSSFSheet;
+import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFColor;
-import org.apache.poi.xssf.usermodel.XSSFFont;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.jdbc.support.JdbcUtils;
 
 import com.cantor.cpstools.sqlrunner.ViewExecution;
@@ -35,7 +37,7 @@ public class XLSXOutputFormatter implements OutputFormatter {
 
     private ViewOutput out;
     private OutputStream os;
-    private Workbook workbook;
+    private SXSSFWorkbook workbook;
 
     @SuppressWarnings("unused")
     private XLSXOutputFormatter() {
@@ -44,7 +46,7 @@ public class XLSXOutputFormatter implements OutputFormatter {
     public XLSXOutputFormatter(ViewOutput out) {
         this.out = out;
         this.os = out.getOutputStream();
-        this.workbook = new XSSFWorkbook();
+        this.workbook = new SXSSFWorkbook(100);
     }
 
     @SuppressWarnings("deprecation")
@@ -52,9 +54,9 @@ public class XLSXOutputFormatter implements OutputFormatter {
     public void processResults(ResultSet results, ViewExecution ve, ViewMetaData vmd) throws Exception {
         log.info("Processing results for {}, {}, {}", vmd.getId(), vmd.getOutputFormat(), vmd.getOutputGrouping());
     
-        Sheet sheet  = this.createSheet(vmd);
+        SXSSFSheet sheet = this.createSheet(vmd);
         
-        Row header = sheet.createRow(0);
+        SXSSFRow header = sheet.createRow(0);
         
         // header style
         CellStyle headerStyle = workbook.createCellStyle();
@@ -63,10 +65,10 @@ public class XLSXOutputFormatter implements OutputFormatter {
         headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 
         // header font
-        XSSFFont font = ((XSSFWorkbook) workbook).createFont();
+        Font font = this.workbook.createFont();
         font.setFontName("Arial");
         font.setBold(true);
-        font.setColor(new XSSFColor(new java.awt.Color(255,255,255)));//white
+        font.setColor(IndexedColors.WHITE.index);
         headerStyle.setFont(font);
 
         ResultSetMetaData md = results.getMetaData();
@@ -190,14 +192,17 @@ public class XLSXOutputFormatter implements OutputFormatter {
 
     @Override
     public void close(ViewExecution ve) throws Exception {
+        log.info("Starting closing execution - {}", ve);
         this.workbook.setActiveSheet(0);
         this.workbook.write(this.os);
         this.workbook.close();
+        this.workbook.dispose();
         this.os.flush();
         this.os.close();
+        log.info("Closed execution - {}", ve);
     }
     
-    private Sheet createSheet(ViewMetaData vmd) {
+    private SXSSFSheet createSheet(ViewMetaData vmd) {
         String view = StringUtils.defaultIfEmpty(vmd.getViewTitle(), vmd.getId());
         String baseTitle = WorkbookUtil.createSafeSheetName(view);
         String title = baseTitle;
@@ -207,8 +212,8 @@ public class XLSXOutputFormatter implements OutputFormatter {
             count++;
         }
         log.info("Creating sheetname {}", title);
-        Sheet sheet  = workbook.createSheet(title);
-        
+        SXSSFSheet sheet  = workbook.createSheet(title);
+        sheet.trackAllColumnsForAutoSizing();
         return sheet;
     }
 
