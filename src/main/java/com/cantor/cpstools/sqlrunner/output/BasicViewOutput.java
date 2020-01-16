@@ -43,8 +43,8 @@ public class BasicViewOutput implements ViewOutput {
 	    try {
             this.tmpOutputFile = File.createTempFile("viewOut", null);
             this.tmpOutputFile.deleteOnExit();
-            log.info("Temp file = {}", this.tmpOutputFile);
-            return new BufferedOutputStream(new FileOutputStream(this.tmpOutputFile), 8192);
+            log.info("Using temp file = {}", this.tmpOutputFile);
+            return new BufferedOutputStream(new FileOutputStream(this.tmpOutputFile), 1024*512);
 	    } catch (IOException e) {
             throw new RuntimeException(e.toString(),e);
         }
