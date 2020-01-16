@@ -195,7 +195,9 @@ public class XLSXOutputFormatter implements OutputFormatter {
     @Override
     public void close(ViewExecution ve) throws Exception {
         log.info("Starting closing execution");
-        this.workbook.setActiveSheet(0);
+        if(this.workbook.getNumberOfSheets() > 0) {
+            this.workbook.setActiveSheet(0);
+        }
         this.workbook.write(this.os);
         this.workbook.close();
         this.workbook.dispose();
