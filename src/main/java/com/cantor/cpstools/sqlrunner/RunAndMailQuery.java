@@ -51,11 +51,13 @@ public class RunAndMailQuery {
 			ViewOutput vo = BasicViewOutput.builder().build();
 			OutputFormatter of = getFormatter(ofs,vo);
 		
+            log.info("Starting View Execution (group {}) (format {})", ofg, ofs);
 			ViewExecution ve = ViewExecution.builder().processInfo(pi).outputFormatter(of).viewOutput(vo).outputGroup(ofg).outputFormat(ofs).build();
 			ve.getViewMetaDatas().addAll(views);
 			execs.add(ve);
 
 			ve.run();
+	        log.info("Ending View Execution - results {} (group {}) (format {})", ve.getViewOutput().getResultCount(), ofg, ofs);
 		}
 		
 		int resultCount = 0;
