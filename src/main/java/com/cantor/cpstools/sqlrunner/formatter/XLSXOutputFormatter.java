@@ -46,7 +46,7 @@ public class XLSXOutputFormatter implements OutputFormatter {
     public XLSXOutputFormatter(ViewOutput out) {
         this.out = out;
         this.os = out.getOutputStream();
-        this.workbook = new SXSSFWorkbook(100);
+        this.workbook = new SXSSFWorkbook(256);
     }
 
     @SuppressWarnings("deprecation")
@@ -71,6 +71,7 @@ public class XLSXOutputFormatter implements OutputFormatter {
         font.setColor(IndexedColors.WHITE.index);
         headerStyle.setFont(font);
 
+        int visibleColumnCount = 0;
         ResultSetMetaData md = results.getMetaData();
         int cols = md.getColumnCount();
         int cellNum = 0;
@@ -83,6 +84,7 @@ public class XLSXOutputFormatter implements OutputFormatter {
             headerCell.setCellValue(name);
             headerCell.setCellStyle(headerStyle);
             cellNum++;
+            visibleColumnCount++;
         }
         
         CellStyle strDataStyle = workbook.createCellStyle();
@@ -107,7 +109,6 @@ public class XLSXOutputFormatter implements OutputFormatter {
         dateTimeDataStyle.setDataFormat(dateTimeDataFormat.getFormat("dd-mmm-yy h:mm"));
 
         int rowPlusHeaderCount = 1;
-        int visibleColumnCount = 0;
         while (results.next()) {
             Row row = sheet.createRow(rowPlusHeaderCount);
 
@@ -117,7 +118,6 @@ public class XLSXOutputFormatter implements OutputFormatter {
                 if (StringUtils.equals(dataColumnWithFormatData, name)) {
                     continue;
                 }
-                visibleColumnCount++;
                 Cell cell = row.createCell(cellNum);
                 
                 log.trace("{} - {}", md.getColumnName(i), md.getColumnTypeName(i));
@@ -166,6 +166,8 @@ public class XLSXOutputFormatter implements OutputFormatter {
         //freeze first row
         sheet.createFreezePane(0, 1);
         
+        log.info("**************** visibleColumnCount {}", visibleColumnCount);
+        
         //autosize columns
         for( int i = 0; i < visibleColumnCount; i++) {
             sheet.autoSizeColumn(i);
@@ -192,14 +194,14 @@ public class XLSXOutputFormatter implements OutputFormatter {
 
     @Override
     public void close(ViewExecution ve) throws Exception {
-        log.info("Starting closing execution - {}", ve);
+        log.info("Starting closing execution");
         this.workbook.setActiveSheet(0);
         this.workbook.write(this.os);
         this.workbook.close();
         this.workbook.dispose();
         this.os.flush();
         this.os.close();
-        log.info("Closed execution - {}", ve);
+        log.info("Closed execution");
     }
     
     private SXSSFSheet createSheet(ViewMetaData vmd) {
