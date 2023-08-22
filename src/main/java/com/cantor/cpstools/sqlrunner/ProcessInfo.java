@@ -5,6 +5,8 @@ import java.lang.reflect.Field;
 import java.nio.charset.Charset;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -192,7 +194,28 @@ public class ProcessInfo {
 						(new SimpleDateFormat("yyyy-MMM-dd HH:mm:ss")).format(this.getResultSetRuntime()))
 				.replaceAll("%RUNDATE%", (new SimpleDateFormat("yyyy-MMM-dd")).format(this.getResultSetRuntime()))
 				.replaceAll("%RUNTIME%", (new SimpleDateFormat("HH:mm:ss")).format(this.getResultSetRuntime()))
-				.replaceAll("%DATE%", (new SimpleDateFormat("HH:mm:ss")).format(this.getResultSetDate()));
+				.replaceAll("%DATE%", (new SimpleDateFormat("HH:mm:ss")).format(this.getResultSetDate()))
+				.replaceAll("%NEXTRUNDATE%", nextWorkingDay());
 	}
 
+	public String nextWorkingDay() {
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MMM-dd");
+		Calendar c = Calendar.getInstance();
+		c.setTime(this.getResultSetDate());
+		c.add(Calendar.DAY_OF_YEAR, 1);
+
+		while (!isWorkingDay(c)) {
+			c.add(Calendar.DAY_OF_YEAR, 1);
+		}
+		return sdf.format(c.getTime());
+	}
+
+	private boolean isWorkingDay(Calendar calendar) {
+		int dayOfWeek = calendar.get(Calendar.DAY_OF_WEEK);
+		// check if it is Saturday(day=7) or Sunday(day=1)
+		if ((dayOfWeek == 7) || (dayOfWeek == 1)) {
+			return false;
+		}
+		return true;
+	}
 }
