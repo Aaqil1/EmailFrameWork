@@ -9,8 +9,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -213,7 +211,6 @@ public class ProcessInfo {
 		String query = "select convert(date,NextTradeDate,112) as NextDate from CPS_rds..businessdaydim where activeInd='Y'";
 		String databaseId = this.datasources.keySet().iterator().next();
 		DataSourceMetaData dsm = this.datasources.get(databaseId);
-
 		try {
 			conn = dsm.getConnection();
 			stmt = conn.createStatement();
@@ -221,7 +218,6 @@ public class ProcessInfo {
 			while (rs.next()) {
 				nextRunDate = new java.util.Date(rs.getDate(1).getTime());
 			}
-
 		} catch (Exception e) {
 			log.error("Exception Occured:-{}", e);
 		} finally {
