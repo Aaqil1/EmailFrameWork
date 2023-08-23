@@ -3,8 +3,14 @@ package com.cantor.cpstools.sqlrunner;
 import java.io.File;
 import java.lang.reflect.Field;
 import java.nio.charset.Charset;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -47,7 +53,7 @@ public class ProcessInfo {
 	@Getter private String mailBcc;
 	@Getter private String mailSubject;
 	@Getter private boolean mailSendEmpty;
-	
+
 	@Getter private final Map<String,ViewMetaData> views = new LinkedHashMap<String,ViewMetaData>();
 	private final Map<String,DataSourceMetaData> datasources = new LinkedHashMap<String,DataSourceMetaData>();
 	// @formatter:on
@@ -169,7 +175,7 @@ public class ProcessInfo {
 	
 	// oh the horror
 	// I forget, WTF did I do this?
-	protected void processTokens() {
+	protected void processTokens() throws Exception {
 		for (Field f : FieldUtils.getAllFieldsList(this.getClass())) {
 			if (f.getType() == String.class) {
 				try {
@@ -184,7 +190,7 @@ public class ProcessInfo {
 
 	}
 
-	protected String replaceTokens(String input) {
+	protected String replaceTokens(String input) throws Exception {
 		if (input == null)
 			return input;
 		return input
@@ -192,7 +198,30 @@ public class ProcessInfo {
 						(new SimpleDateFormat("yyyy-MMM-dd HH:mm:ss")).format(this.getResultSetRuntime()))
 				.replaceAll("%RUNDATE%", (new SimpleDateFormat("yyyy-MMM-dd")).format(this.getResultSetRuntime()))
 				.replaceAll("%RUNTIME%", (new SimpleDateFormat("HH:mm:ss")).format(this.getResultSetRuntime()))
-				.replaceAll("%DATE%", (new SimpleDateFormat("HH:mm:ss")).format(this.getResultSetDate()));
+				.replaceAll("%DATE%", (new SimpleDateFormat("HH:mm:ss")).format(this.getResultSetDate()))
+				.replaceAll("%NEXTRUNDATE%", getNextRunDate().format(DateTimeFormatter.ofPattern("yyyy-MMM-dd")));
 	}
 
+	public LocalDate getNextRunDate() throws SQLException {
+		Connection conn = null;
+		Statement stmt = null;
+		LocalDate nextRunDate = null;
+		String query = "select convert(date,NextTradeDate,112) as NextDate from CPS_rds..businessdaydim where activeInd='Y'";
+		String databaseId = this.datasources.keySet().iterator().next();
+		DataSourceMetaData dsm = this.datasources.get(databaseId);
+		try {
+			conn = dsm.getConnection();
+			stmt = conn.createStatement();
+			ResultSet rs = stmt.executeQuery(query);
+			while (rs.next()) {
+				nextRunDate = rs.getDate(1).toLocalDate();
+			}
+		} catch (Exception e) {
+			log.error("Exception Occured while fetching next run date:-{}", e);
+		} finally {
+			stmt.close();
+			conn.close();
+		}
+		return nextRunDate;
+	}
 }
