@@ -217,7 +217,7 @@ public class ProcessInfo {
 				nextRunDate = rs.getDate(1).toLocalDate();
 			}
 		} catch (Exception e) {
-			log.error("Exception Occured:-{}", e);
+			log.error("Exception Occured while fetching next run date:-{}", e);
 		} finally {
 			stmt.close();
 			conn.close();
