@@ -15,7 +15,6 @@ import java.util.Map;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.reflect.FieldUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.YamlMapFactoryBean;
 import org.springframework.beans.factory.config.YamlProcessor.ResolutionMethod;
 import org.springframework.core.io.FileSystemResource;
@@ -52,10 +51,7 @@ public class ProcessInfo {
 	@Getter private String mailBcc;
 	@Getter private String mailSubject;
 	@Getter private boolean mailSendEmpty;
-	
-	@Autowired
-	public ViewExecution viewexecution;
-	
+
 	@Getter private final Map<String,ViewMetaData> views = new LinkedHashMap<String,ViewMetaData>();
 	private final Map<String,DataSourceMetaData> datasources = new LinkedHashMap<String,DataSourceMetaData>();
 	// @formatter:on
