@@ -9,6 +9,8 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -197,13 +199,13 @@ public class ProcessInfo {
 				.replaceAll("%RUNDATE%", (new SimpleDateFormat("yyyy-MMM-dd")).format(this.getResultSetRuntime()))
 				.replaceAll("%RUNTIME%", (new SimpleDateFormat("HH:mm:ss")).format(this.getResultSetRuntime()))
 				.replaceAll("%DATE%", (new SimpleDateFormat("HH:mm:ss")).format(this.getResultSetDate()))
-				.replaceAll("%NEXTRUNDATE%", (new SimpleDateFormat("yyyy-MMM-dd")).format(getNextRunDate()));
+				.replaceAll("%NEXTRUNDATE%", getNextRunDate().format(DateTimeFormatter.ofPattern("yyyy-MMM-dd")));
 	}
 
-	public Date getNextRunDate() throws SQLException {
+	public LocalDate getNextRunDate() throws SQLException {
 		Connection conn = null;
 		Statement stmt = null;
-		Date nextRunDate = null;
+		LocalDate nextRunDate = null;
 		String query = "select convert(date,NextTradeDate,112) as NextDate from CPS_rds..businessdaydim where activeInd='Y'";
 		String databaseId = this.datasources.keySet().iterator().next();
 		DataSourceMetaData dsm = this.datasources.get(databaseId);
@@ -212,7 +214,7 @@ public class ProcessInfo {
 			stmt = conn.createStatement();
 			ResultSet rs = stmt.executeQuery(query);
 			while (rs.next()) {
-				nextRunDate = new java.util.Date(rs.getDate(1).getTime());
+				nextRunDate = rs.getDate(1).toLocalDate();
 			}
 		} catch (Exception e) {
 			log.error("Exception Occured:-{}", e);
