@@ -95,7 +95,7 @@ public class RunAndMailQuery {
 
 		if( ! StringUtils.isAllEmpty(emailBody) ) {
 			log.info("Sending email...");
-			if (!(pi.getDisclaimer() == null)) {
+			if (pi.getDisclaimer() != null) {
 				emailBody = emailBody + pi.getDisclaimer();
 			}
 			MailUtil.sendHTMLMessage(pi.getMailFrom(), pi.getMailTo(), pi.getMailCc(), pi.getMailBcc(), pi.getMailSubject(), emailBody, attachments);
