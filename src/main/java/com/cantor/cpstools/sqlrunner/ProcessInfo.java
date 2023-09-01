@@ -53,7 +53,8 @@ public class ProcessInfo {
 	@Getter private String mailBcc;
 	@Getter private String mailSubject;
 	@Getter private boolean mailSendEmpty;
-
+	@Getter private String disclaimer;
+	
 	@Getter private final Map<String,ViewMetaData> views = new LinkedHashMap<String,ViewMetaData>();
 	private final Map<String,DataSourceMetaData> datasources = new LinkedHashMap<String,DataSourceMetaData>();
 	// @formatter:on
@@ -153,6 +154,7 @@ public class ProcessInfo {
 			this.mailSubject = (String) mailConfig.get("subject");
 			this.mailSendEmpty = (Boolean) mailConfig.get("send-empty-email");
 			this.resultSetTitle = (String) mailConfig.get("mail-title");
+			this.disclaimer = (String) mailConfig.get("disclaimer");				
 		}
 	}
 
