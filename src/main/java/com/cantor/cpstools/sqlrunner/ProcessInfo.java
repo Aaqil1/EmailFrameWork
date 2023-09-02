@@ -193,15 +193,17 @@ public class ProcessInfo {
 	}
 
 	protected String replaceTokens(String input) throws Exception {
-		if (input == null)
+		if (input == null) {
 			return input;
+		}else if(input.contains("NEXTRUNDATE")) {
+			input.replaceAll("%NEXTRUNDATE%", getNextRunDate().format(DateTimeFormatter.ofPattern("yyyy-MMM-dd")));
+		}
 		return input
 				.replaceAll("%RUNDATETIME%",
 						(new SimpleDateFormat("yyyy-MMM-dd HH:mm:ss")).format(this.getResultSetRuntime()))
 				.replaceAll("%RUNDATE%", (new SimpleDateFormat("yyyy-MMM-dd")).format(this.getResultSetRuntime()))
 				.replaceAll("%RUNTIME%", (new SimpleDateFormat("HH:mm:ss")).format(this.getResultSetRuntime()))
-				.replaceAll("%DATE%", (new SimpleDateFormat("HH:mm:ss")).format(this.getResultSetDate()))
-				.replaceAll("%NEXTRUNDATE%", getNextRunDate().format(DateTimeFormatter.ofPattern("yyyy-MMM-dd")));
+				.replaceAll("%DATE%", (new SimpleDateFormat("HH:mm:ss")).format(this.getResultSetDate()));
 	}
 
 	public LocalDate getNextRunDate() throws SQLException {
