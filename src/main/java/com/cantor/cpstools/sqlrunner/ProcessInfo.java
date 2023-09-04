@@ -195,8 +195,8 @@ public class ProcessInfo {
 	protected String replaceTokens(String input) throws Exception {
 		if (input == null) {
 			return input;
-		}else if(input.contains("NEXTRUNDATE")) {
-			input.replaceAll("%NEXTRUNDATE%", getNextRunDate().format(DateTimeFormatter.ofPattern("yyyy-MMM-dd")));
+		}else if(input.contains("%NEXTRUNDATE%")) {
+			return input.replaceAll("%NEXTRUNDATE%", getNextRunDate().format(DateTimeFormatter.ofPattern("yyyy-MMM-dd")));
 		}
 		return input
 				.replaceAll("%RUNDATETIME%",
