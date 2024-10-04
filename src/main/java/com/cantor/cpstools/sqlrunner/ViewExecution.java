@@ -2,6 +2,7 @@ package com.cantor.cpstools.sqlrunner;
 
 import java.io.IOException;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -26,6 +27,9 @@ public class ViewExecution {
 	private String outputFormat;
 	private ViewOutput viewOutput;
 	private ProcessInfo processInfo;
+	
+	public static final String YES = "Y";
+	public static final String TRUE_STRING = "true";
 	
 	public void run() throws Exception {
 		
@@ -70,8 +74,41 @@ public class ViewExecution {
 
 		log.info("Executing Command:\n---Begin---\n{}\n---End---", command);
 		boolean hasResultSet = false;
+		ResultSet rs = null;
 		try {
-			hasResultSet = statement.execute(command);
+			if (vm.getMultyRs() != null && TRUE_STRING.equals(vm.getMultyRs())) {
+				boolean nextResultSet = true;
+				PreparedStatement pstmt = conn.prepareStatement(command, ResultSet.TYPE_SCROLL_INSENSITIVE,
+						ResultSet.CONCUR_READ_ONLY);
+				ResultSet procRs = pstmt.executeQuery();
+				int counter = 1;
+				while (nextResultSet) {
+					if (vm.getProcessHeaders() != null && YES.equalsIgnoreCase(vm.getProcessHeaders())) {
+						if (counter % 2 == 0) {
+							ve.getOutputFormatter().processResults(procRs, ve, vm);
+						} else {
+							procRs.next();
+							String header = procRs.getString(vm.getHeaderColumnName());
+							vm.setViewTitle(header);
+						}
+					} else {
+						ve.getOutputFormatter().processResults(procRs, ve, vm);
+					}
+
+					if (!pstmt.getMoreResults()) {
+						nextResultSet = false;
+					} else {
+						procRs = pstmt.getResultSet();
+					}
+					counter++;
+				}
+				procRs.close();
+				pstmt.close();
+				hasResultSet = true;
+			} else {
+				hasResultSet = statement.execute(command);
+				rs = statement.getResultSet();
+			}
 		} catch (SQLException e) {
 			log.error("Error {}", e.toString(), e);
 			if (vm.getViewDataSource().isStopOnError()) {
@@ -83,7 +120,6 @@ public class ViewExecution {
 			conn.commit();
 		}
 
-		ResultSet rs = statement.getResultSet();
 		if (hasResultSet && rs != null && rs.isBeforeFirst()) {
 			ve.getOutputFormatter().processResults(rs, ve, vm);
 			hadResult = true;

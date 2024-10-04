@@ -29,13 +29,19 @@ public class ViewMetaData {
 	
 	@Getter(AccessLevel.NONE) @Setter(AccessLevel.NONE) private String viewQueryRawSQL;
 
-	@Setter(AccessLevel.NONE) @Builder.Default private String viewTitle = "";
+	@Builder.Default private String viewTitle = "";
 	
 	@Setter(AccessLevel.NONE) private String outputFormat;
 
 	@Setter(AccessLevel.NONE) private String outputGrouping;
 	
 	@Setter(AccessLevel.NONE) private boolean hideEmptyOutput;
+	
+	@Setter(AccessLevel.NONE) private String multyRs;
+	
+	@Setter(AccessLevel.NONE) private String processHeaders;
+	
+	@Setter(AccessLevel.NONE) private String headerColumnName;
 	
 	private static final Pattern delimP = Pattern.compile("^\\s*(--)?\\s*delimiter\\s*=?\\s*([^\\s]+)+\\s*.*$",	Pattern.CASE_INSENSITIVE);
 	private static final String DEFAULT_DELIMITER = ";";
