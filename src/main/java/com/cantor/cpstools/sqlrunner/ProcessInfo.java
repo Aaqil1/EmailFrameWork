@@ -128,6 +128,9 @@ public class ProcessInfo {
 				String thisViewOutputFormat = (String) thisViewConfig.get("output-format");
 				String thisViewOutputGroup = (String) thisViewConfig.get("output-group");
 				boolean hideEmpty = (Boolean) thisViewConfig.get("hide-empty");
+				String multyRs = (String) thisViewConfig.get("multyRs");	
+				String processHeaders = (String) thisViewConfig.get("processHeaders");
+				String headerColumnName = (String) thisViewConfig.get("headerColumnName");
 				
 				String rawSql = FileUtils.readFileToString(new File(this.viewBaseDir,thisViewSqlFile), Charset.defaultCharset());
 						
@@ -138,7 +141,8 @@ public class ProcessInfo {
 				
 				ViewMetaData v = ViewMetaData.builder().id(viewId).viewDataSource(dsm).viewQueryRawSQL(rawSql)
 						.viewTitle(thisViewTitle).outputFormat(thisViewOutputFormat).hideEmptyOutput(hideEmpty)
-						.outputGrouping(thisViewOutputGroup)
+						.outputGrouping(thisViewOutputGroup).multyRs(multyRs).processHeaders(processHeaders)
+						.headerColumnName(headerColumnName)
 						.build();
 
 				log.info("LOADED View: {}",v.toString());
