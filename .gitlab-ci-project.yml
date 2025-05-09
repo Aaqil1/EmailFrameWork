@@ -1,2 +1,4 @@
 variables:
   MODULE_NAME: "CPSTools"
+  BUILD_IMAGE: "gradle:8.14-jdk21"
+  DEPLOY_IMAGE: "alpine:3.21.3"
