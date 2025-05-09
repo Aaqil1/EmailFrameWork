@@ -33,7 +33,7 @@ public class DataSourceMetaData {
 	synchronized
 	public Connection getConnection() throws Exception {
 		log.info("Registering JDBC Driver {}", this.getJdbcDriverClass());
-		DriverManager.registerDriver((Driver)Class.forName(this.getJdbcDriverClass()).newInstance()); // older drivers need this?
+		DriverManager.registerDriver((Driver)Class.forName(this.getJdbcDriverClass()).getDeclaredConstructor().newInstance()); // older drivers need this?
 		log.info("Completed Registering JDBC Driver {}", this.getJdbcDriverClass());
 
 		Connection conn;

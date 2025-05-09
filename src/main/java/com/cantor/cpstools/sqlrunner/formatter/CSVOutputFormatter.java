@@ -54,8 +54,7 @@ public class CSVOutputFormatter implements OutputFormatter {
 			header.add(name);
 		}
 		
-        @SuppressWarnings("resource")
-		CSVPrinter csvPrinter = new CSVPrinter(wOut, CSVFormat.EXCEL.withHeader(header.toArray(new String[0])));
+        CSVPrinter csvPrinter = new CSVPrinter(wOut, CSVFormat.Builder.create(CSVFormat.EXCEL).setHeader(header.toArray(new String[0])).get());
         
 		while (results.next()) {
 			List<Object> record = new ArrayList<>();

@@ -25,7 +25,6 @@ import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.apache.poi.xssf.usermodel.DefaultIndexedColorMap;
 import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFColor;
-import org.springframework.jdbc.support.JdbcUtils;
 
 import com.cantor.cpstools.sqlrunner.ViewExecution;
 import com.cantor.cpstools.sqlrunner.ViewMetaData;
@@ -150,7 +149,7 @@ public class XLSXOutputFormatter implements OutputFormatter {
                         cell.setCellValue(d.toLocalDateTime());
                     }
                     cell.setCellStyle(dateTimeDataStyle);
-                } else if( JdbcUtils.isNumeric(md.getColumnType(i)) ) {
+                } else if( isNumeric(md.getColumnType(i)) ) {
                     double d = results.getDouble(i);
                     cell.setCellStyle(numericDataStyle);
                     cell.setCellValue(d);
@@ -226,4 +225,10 @@ public class XLSXOutputFormatter implements OutputFormatter {
         return sheet;
     }
 
+    public static boolean isNumeric(int sqlType) {
+        return (Types.BIT == sqlType || Types.BIGINT == sqlType || Types.DECIMAL == sqlType ||
+                Types.DOUBLE == sqlType || Types.FLOAT == sqlType || Types.INTEGER == sqlType ||
+                Types.NUMERIC == sqlType || Types.REAL == sqlType || Types.SMALLINT == sqlType ||
+                Types.TINYINT == sqlType);
+    }
 }
