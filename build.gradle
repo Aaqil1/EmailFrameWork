@@ -7,17 +7,14 @@
  */
 
 plugins {
-    id 'java'
     id 'java-library'
-    id "io.spring.dependency-management" version "1.0.7.RELEASE"
-    id 'eclipse'
-    id 'maven'
+    id 'maven-publish'
 }
 
 group = 'com.cantor.cpstools'
 version = '1.0'
-sourceCompatibility = 1.8
-targetCompatibility = 1.8
+sourceCompatibility = 11
+targetCompatibility = 11
 archivesBaseName = "${rootProject.name}"
 
 
@@ -27,11 +24,10 @@ repositories {
     maven { url "https://nexus.us.prod.cad.local/repository/maven-cantor-equity-3rdParty/" }
 }
 
-
 dependencies {
-	annotationProcessor("org.projectlombok:lombok:1.18.10")
-	
-	compile group: 'org.projectlombok', name: 'lombok', version: '1.18.10'
+    annotationProcessor("org.projectlombok:lombok:1.18.10")
+
+    compile group: 'org.projectlombok', name: 'lombok', version: '1.18.10'
 
 	// https://mvnrepository.com/artifact/org.slf4j/slf4j-api
 	compile group: 'org.slf4j', name: 'slf4j-api', version: '1.7.30'
@@ -100,22 +96,21 @@ def getNextReleaseVersion() {
     }
 }
 
-uploadArchives {
-    repositories {
-        mavenDeployer {            
+publishing {
+    publications {
+        myLib(MavenPublication) {
             version = getNextReleaseVersion()
-            repository(url: "${releasesUrl}") {
-                authentication(userName: "${artifactory_user}", password: "${artifactory_password}")
-            }
-            pom {
-                project {
-                    parent {
-                        groupId "org.springframework.boot"
-                        artifactId "spring-boot-starter-parent"
-                        version "${springBootVersion}"
-                    }
-                }
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            name = "ReleaseRepo"
+            url = "${releasesUrl}"
+            credentials {
+                username "${artifactory_user}"
+                password "${artifactory_password}"
             }
         }
     }
- }
+}

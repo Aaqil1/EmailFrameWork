@@ -9,7 +9,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.core.io.FileSystemResource;
 
 import com.cantor.cpstools.mail.MailUtil;
-import com.cantor.cpstools.mail.MailUtil.MailAttachment;
+import com.cantor.cpstools.mail.MailAttachment;
 import com.cantor.cpstools.sqlrunner.formatter.CSVOutputFormatter;
 import com.cantor.cpstools.sqlrunner.formatter.HTMLOutputFormatter;
 import com.cantor.cpstools.sqlrunner.formatter.OutputFormatter;

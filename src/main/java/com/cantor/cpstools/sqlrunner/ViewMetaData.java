@@ -18,7 +18,9 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
-@Data @Builder @Slf4j
+@Data
+@Builder
+@Slf4j
 public class ViewMetaData {
 	
 	@Setter(AccessLevel.NONE) private String id;
