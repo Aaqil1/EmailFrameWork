@@ -7,21 +7,28 @@
  */
 
 plugins {
+    id 'base'
     id 'java-library'
     id 'maven-publish'
 }
 
+
+base {
+    archivesName = "${rootProject.name}"
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
 group = 'com.cantor.cpstools'
 version = '1.0'
-sourceCompatibility = 17
-targetCompatibility = 17
-archivesBaseName = "${rootProject.name}"
-
 
 // In this section you declare where to find the dependencies of your project
 repositories {
-    maven { url "https://nexus.us.prod.cad.local/repository/maven-central/" }
-    maven { url "https://nexus.us.prod.cad.local/repository/maven-cantor-equity-3rdParty/" }
+    maven { url = "https://nexus.us.prod.cad.local/repository/maven-central/" }
+    maven { url = "https://nexus.us.prod.cad.local/repository/maven-cantor-equity-3rdParty/" }
 }
 
 dependencies {
@@ -66,13 +73,13 @@ dependencies {
 
 jar {
     from {
-        duplicatesStrategy(DuplicatesStrategy.EXCLUDE)
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
         configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
     }
 }
 
 def getNextReleaseVersion() {
-    def url = "${releasesUrl}" + project.group.toString().replace('.', '/') + "/" + project.archivesBaseName + "/maven-metadata.xml";
+    def url = "${releasesUrl}" + project.group.toString().replace('.', '/') + "/" + base.archivesName.get() + "/maven-metadata.xml";
     try {
         def data = new URL(url).getText()
         def currentVersion = project.version.toString();
@@ -107,8 +114,8 @@ publishing {
             name = "ReleaseRepo"
             url = "${releasesUrl}"
             credentials {
-                username "${artifactory_user}"
-                password "${artifactory_password}"
+                username = "${artifactory_user}"
+                password = "${artifactory_password}"
             }
         }
     }

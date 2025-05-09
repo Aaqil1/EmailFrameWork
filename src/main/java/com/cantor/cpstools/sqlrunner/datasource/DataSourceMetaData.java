@@ -32,12 +32,15 @@ public class DataSourceMetaData {
 	//TODO pooling or at least caching
 	synchronized
 	public Connection getConnection() throws Exception {
+		log.info("Registering JDBC Driver {}", this.getJdbcDriverClass());
 		DriverManager.registerDriver((Driver)Class.forName(this.getJdbcDriverClass()).newInstance()); // older drivers need this?
+		log.info("Completed Registering JDBC Driver {}", this.getJdbcDriverClass());
 
 		Connection conn;
 		String dbUser = this.getJdbcDbUser();
 		String dbPass = this.getJdbcDbPass();
 		String jdbcURL = this.getJdbcURL();
+		log.info("Connecting to database...");
 		if (dbUser == null || dbPass == null) {
 			conn = DriverManager.getConnection(jdbcURL);
 		} else {
