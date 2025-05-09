@@ -3,9 +3,9 @@ package com.cantor.cpstools.mail;
 import java.util.List;
 import java.util.Properties;
 
-import javax.mail.MessagingException;
-import javax.mail.internet.InternetAddress;
-import javax.mail.internet.MimeMessage;
+import jakarta.mail.internet.InternetAddress;
+//import javax.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMessage;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.SystemUtils;
@@ -68,7 +68,7 @@ public class MailUtil {
     	log.info("Subject <{}>",subject);
     	log.debug("HTML Body:\n{}\n",htmlbody);
         getJavaMailSender().send(new MimeMessagePreparator() {
-        	   public void prepare(MimeMessage mimeMessage) throws MessagingException {
+        	   public void prepare(MimeMessage mimeMessage) throws Exception {
         		     MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
         		     message.getMimeMessage().addHeader("X-Auto-Response-Suppress", "DR, NDR, RN, NRN, OOF, AutoReply");
 

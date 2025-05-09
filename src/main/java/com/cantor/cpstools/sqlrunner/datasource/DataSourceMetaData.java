@@ -1,6 +1,7 @@
 package com.cantor.cpstools.sqlrunner.datasource;
 
 import java.sql.Connection;
+import java.sql.Driver;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 
@@ -31,7 +32,7 @@ public class DataSourceMetaData {
 	//TODO pooling or at least caching
 	synchronized
 	public Connection getConnection() throws Exception {
-		Class.forName(this.getJdbcDriverClass());
+		DriverManager.registerDriver((Driver)Class.forName(this.getJdbcDriverClass()).newInstance()); // older drivers need this?
 
 		Connection conn;
 		String dbUser = this.getJdbcDbUser();

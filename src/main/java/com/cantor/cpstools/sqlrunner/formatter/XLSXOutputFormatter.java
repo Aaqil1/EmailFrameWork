@@ -22,6 +22,7 @@ import org.apache.poi.ss.util.WorkbookUtil;
 import org.apache.poi.xssf.streaming.SXSSFRow;
 import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
+import org.apache.poi.xssf.usermodel.DefaultIndexedColorMap;
 import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFColor;
 import org.springframework.jdbc.support.JdbcUtils;
@@ -57,10 +58,14 @@ public class XLSXOutputFormatter implements OutputFormatter {
         SXSSFSheet sheet = this.createSheet(vmd);
         
         SXSSFRow header = sheet.createRow(0);
-        
+        byte[] rgb = new byte[3];
+        rgb[0] = (byte) 00; // red
+        rgb[1] = (byte) 33; // green
+        rgb[2] = (byte) 99; // blue
+
         // header style
         CellStyle headerStyle = workbook.createCellStyle();
-        XSSFColor cantorBlue = new XSSFColor(new java.awt.Color(00,33,99));
+        XSSFColor cantorBlue = new XSSFColor(rgb, new DefaultIndexedColorMap());
         ((XSSFCellStyle) headerStyle).setFillForegroundColor(cantorBlue);
         headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 
