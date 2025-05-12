@@ -12,7 +12,5 @@ build-release:
     - cfsecured-portal-build
   script:
     - export
-    - cp "$cert_cad_corp_root_ca_v2_pem"  "/usr/local/share/ca-certificates/bgcv2.crt"
-    - eval $GRADLE_JDK8_SSLFIX_CMD
     - gradle clean build -DbuildType=release --stacktrace
 
