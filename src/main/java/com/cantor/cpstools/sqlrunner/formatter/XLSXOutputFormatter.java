@@ -49,7 +49,6 @@ public class XLSXOutputFormatter implements OutputFormatter {
         this.workbook = new SXSSFWorkbook(256);
     }
 
-    @SuppressWarnings("deprecation")
     @Override
     public void processResults(ResultSet results, ViewExecution ve, ViewMetaData vmd) throws Exception {
         log.info("Processing results for {}, {}, {}", vmd.getId(), vmd.getOutputFormat(), vmd.getOutputGrouping());
@@ -204,7 +203,6 @@ public class XLSXOutputFormatter implements OutputFormatter {
         }
         this.workbook.write(this.os);
         this.workbook.close();
-        this.workbook.dispose();
         this.os.flush();
         this.os.close();
         log.info("Closed execution");
@@ -216,7 +214,7 @@ public class XLSXOutputFormatter implements OutputFormatter {
         String title = baseTitle;
         int count = 1;
         while(this.workbook.getSheet(title) != null) {
-            title = WorkbookUtil.createSafeSheetName(new StringBuffer().append(count).append('_').append(baseTitle).toString());
+            title = WorkbookUtil.createSafeSheetName(String.valueOf(count) + '_' + baseTitle);
             count++;
         }
         log.info("Creating sheetname {}", title);
