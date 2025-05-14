@@ -78,7 +78,7 @@ public class ViewExecution {
 		try {
 			if (vm.getMultyRs() != null && TRUE_STRING.equals(vm.getMultyRs())) {
 				boolean nextResultSet = true;
-				PreparedStatement pstmt = conn.prepareStatement(command, ResultSet.TYPE_SCROLL_INSENSITIVE,
+				PreparedStatement pstmt = conn.prepareStatement(command, ResultSet.TYPE_FORWARD_ONLY,
 						ResultSet.CONCUR_READ_ONLY);
 				ResultSet procRs = pstmt.executeQuery();
 				int counter = 1;
