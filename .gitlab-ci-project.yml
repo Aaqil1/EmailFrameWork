@@ -1,6 +1,6 @@
 variables:
   MODULE_NAME: "CPSTools"
-  BUILD_IMAGE: "cfsecured-dev.registry.us.prod.cad.local/cfsecured-gradle:8.14-jdk21"
+  BUILD_IMAGE: "cfsecured-dev.registry.us.prod.cad.local/cfsecured-gradle:8.14.0-jdk21-alpine"
   DEPLOY_IMAGE: "alpine:3.21.3"
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
   MODULE_DIR: "/appl/cpbsvcs"
