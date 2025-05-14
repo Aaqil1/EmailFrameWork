@@ -8,8 +8,6 @@ stages:
 build-release:
   stage: buildAndUploadArchives
   image: $BUILD_IMAGE
-  tags:
-    - cfsecured-portal-build
   script:
     - export
     - gradle clean build -DbuildType=release --stacktrace
