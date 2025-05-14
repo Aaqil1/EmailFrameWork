@@ -8,6 +8,8 @@ stages:
 build-release:
   stage: buildAndUploadArchives
   image: $BUILD_IMAGE
+  tags:
+    - shared-runner
   script:
     - export
     - gradle clean build -DbuildType=release --stacktrace
