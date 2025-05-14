@@ -7,7 +7,7 @@ stages:
 
 build-release:
   stage: buildAndUploadArchives
-  image: $BUILD_IMAGE
+  image: "$BUILD_IMAGE"
   tags:
     - shared-runner
   script:
