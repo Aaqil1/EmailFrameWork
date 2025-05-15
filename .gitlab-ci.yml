@@ -12,5 +12,4 @@ build-release:
     - cfsecured-gradle-8.14.0-jdk21
   script:
     - export
-    - ulimit -n 65536
     - gradle clean build uploadArchives -DbuildType=release --stacktrace
