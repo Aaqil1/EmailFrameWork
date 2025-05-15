@@ -18,4 +18,7 @@ build-release:
     - cfsecured-gradle-8.14.0-jdk21
   script:
     - export
+    - ls -l /proc/$$/fd
+    - free
+    - ps auxwwww
     - gradle clean build uploadArchives -DbuildType=release --stacktrace
