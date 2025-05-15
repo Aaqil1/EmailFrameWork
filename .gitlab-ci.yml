@@ -9,7 +9,7 @@ build-release:
   stage: buildAndUploadArchives
   image: "$BUILD_IMAGE"
   tags:
-    - shared-runner
+    - cfsecured-gradle-8.14.0-jdk21
   script:
     - export
     - gradle clean build -DbuildType=release --stacktrace
