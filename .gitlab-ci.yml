@@ -18,6 +18,8 @@ build-release:
     - cfsecured-gradle-8.14.0-jdk21
   script:
     - export
+    - cp "$cert_cad_corp_root_ca_v2_pem"  "/usr/local/share/ca-certificates/bgcv2.crt"
+    - eval $GRADLE_JDK8_SSLFIX_CMD
     - ulimit -n 65536
     - ls -l /proc/$$/fd
     - free
