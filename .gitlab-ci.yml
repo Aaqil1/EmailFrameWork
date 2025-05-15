@@ -20,5 +20,6 @@ build-release:
     - export
     - ls -l /proc/$$/fd
     - free
+    - ulimit -a
     - ps auxwwww
     - gradle clean build uploadArchives -DbuildType=release --stacktrace
