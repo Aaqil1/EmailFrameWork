@@ -7,9 +7,9 @@ stages:
 
 build-release:
   stage: buildAndUploadArchives
-  image: "$BUILD_IMAGE"
+  image: $BUILD_IMAGE
   tags:
-    - "$RUNNER_TAG"
+    - $RUNNER_TAG
   script:
     - export
     - ulimit -n 65536
