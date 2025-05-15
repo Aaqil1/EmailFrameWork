@@ -13,7 +13,7 @@ stages:
 
 build-release:
   stage: buildAndUploadArchives
-  image: $BUILD_IMAGE
+  image: "cfsecured-dev.registry.us.prod.cad.local/cfsecured-gradle:8.14.0-jdk21-alpine"
   tags:
     - cfsecured-gradle-8.14.0-jdk21
   script:
