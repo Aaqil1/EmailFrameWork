@@ -1,5 +1,5 @@
 include:
   - project: 'cfsecured/cantor-portal/cantor-portal-shared'
-    ref: master
+    ref: jdk23-and-gradle-8-upgrade
     file: '/ci-cd/.gitlab-ci-cantor-portal-lib.yml'
   - local: '.gitlab-ci-project.yml'
