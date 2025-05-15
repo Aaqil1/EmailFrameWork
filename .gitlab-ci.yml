@@ -1,26 +1,16 @@
-include:
-  - project: 'cfsecured/cantor-portal/cantor-portal-shared'
-    ref: master
-    file: '/ci-cd/.gitlab-ci-project-defaults.yml'
-
 
 before_script:
   - export GRADLE_USER_HOME=`pwd`/.gradle
-
 
 stages:
   - buildAndUploadArchives
 
 build-release:
   stage: buildAndUploadArchives
-  image: "cfsecured-dev.registry.us.prod.cad.local/cfsecured-gradle:8.14.0-jdk21-alpine"
+  image: "$BUILD_IMAGE"
   tags:
-    - cfsecured-gradle-8.14.0-jdk21
+    - "$RUNNER_TAG"
   script:
     - export
     - ulimit -n 65536
-    - ls -l /proc/$$/fd
-    - free
-    - ulimit -a
-    - ps auxwwww
     - gradle clean build uploadArchives -DbuildType=release --stacktrace

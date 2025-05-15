@@ -1,4 +1,16 @@
 variables:
   MODULE_NAME: "CPSTools"
   BUILD_IMAGE: "cfsecured-dev.registry.us.prod.cad.local/cfsecured-gradle:8.14.0-jdk21-alpine"
-
+  RUNNER_TAG: "cfsecured-gradle-8.14.0-jdk21"
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  DEPLOY_IMAGE: "alpine:3.13.1"
+  MODULE_DIR: "/appl/cpbsvcs"
+  SIT_USER: "cpbsvcs"
+  BETA_USER: "cpbsvcs"
+  PROD_USER: "cpbsvcs"
+  DR_USER: "cpbsvcs"
+  #SSL_CA_CERT_URL: "http://paloalto-edl.core.infrastructure/SSL/cert_cad-corp-root-ca_v2.pem"
+  #GRADLE_JDK8_SSLFIX_CMD: "curl -s $SSL_CA_CERT_URL > /usr/local/share/ca-certificates/bgcv2.crt && /opt/java/openjdk/bin/keytool -importcert -noprompt -file /usr/local/share/ca-certificates/bgcv2.crt -storepass changeit -keystore /opt/java/openjdk/jre/lib/security/cacerts -alias bgcv2 && update-ca-certificates"
+  GRADLE_JDK8_SSLFIX_CMD: "/opt/java/openjdk/bin/keytool -importcert -noprompt -file /usr/local/share/ca-certificates/bgcv2.crt -storepass changeit -keystore /opt/java/openjdk/jre/lib/security/cacerts -alias bgcv2 && update-ca-certificates"
+  DEPLOY_PREINSTALL_SCRIPT: "echo"
+  DEPLOY_POSTINSTALL_SCRIPT: "echo"
