@@ -9,7 +9,7 @@ build-release:
   stage: buildAndUploadArchives
   image: $BUILD_IMAGE
   tags:
-    - $RUNNER_TAG
+    - cfsecured-gradle-8.14.0-jdk21
   script:
     - export
     - ulimit -n 65536
