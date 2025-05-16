@@ -35,7 +35,7 @@ public interface OutputFormatter {
 		String stringValue = rs.getString(column);
 		if( StringUtils.isBlank(stringValue)) return "";
 		ResultSetMetaData rsmd = rs.getMetaData();
-		if( rsmd.getColumnType(column) == Types.NUMERIC ) {
+		if( rsmd.getColumnType(column) == Types.NUMERIC || rsmd.getColumnType(column) == Types.DECIMAL || rsmd.getColumnType(column) == Types.FLOAT || rsmd.getColumnType(column) == Types.DOUBLE) {
 			Double v = rs.getDouble(column);
 			DecimalFormat df = new DecimalFormat();
 			return df.format(v);

@@ -4,6 +4,7 @@ import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
+import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -139,8 +140,8 @@ public class HTMLOutputFormatter implements OutputFormatter {
 				if(StringUtils.equals(dataColumnWithFormatData, name)) {
 					tr_format = value; 
 				} else {
-					sb.append("<td data-label=\"" + name + "\">");
-					sb.append(StringUtils.defaultString(StringUtils.stripToNull(value), "&nbsp;"));
+					sb.append("<td data-label=\"").append(name).append("\">");
+					sb.append(Objects.toString(StringUtils.stripToNull(value), "&nbsp;"));
 					sb.append("</td>");
 				}
 			}

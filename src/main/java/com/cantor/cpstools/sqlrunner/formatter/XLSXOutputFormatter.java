@@ -22,9 +22,9 @@ import org.apache.poi.ss.util.WorkbookUtil;
 import org.apache.poi.xssf.streaming.SXSSFRow;
 import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
+import org.apache.poi.xssf.usermodel.DefaultIndexedColorMap;
 import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFColor;
-import org.springframework.jdbc.support.JdbcUtils;
 
 import com.cantor.cpstools.sqlrunner.ViewExecution;
 import com.cantor.cpstools.sqlrunner.ViewMetaData;
@@ -49,7 +49,6 @@ public class XLSXOutputFormatter implements OutputFormatter {
         this.workbook = new SXSSFWorkbook(256);
     }
 
-    @SuppressWarnings("deprecation")
     @Override
     public void processResults(ResultSet results, ViewExecution ve, ViewMetaData vmd) throws Exception {
         log.info("Processing results for {}, {}, {}", vmd.getId(), vmd.getOutputFormat(), vmd.getOutputGrouping());
@@ -57,10 +56,14 @@ public class XLSXOutputFormatter implements OutputFormatter {
         SXSSFSheet sheet = this.createSheet(vmd);
         
         SXSSFRow header = sheet.createRow(0);
-        
+        byte[] rgb = new byte[3];
+        rgb[0] = (byte) 00; // red
+        rgb[1] = (byte) 33; // green
+        rgb[2] = (byte) 99; // blue
+
         // header style
         CellStyle headerStyle = workbook.createCellStyle();
-        XSSFColor cantorBlue = new XSSFColor(new java.awt.Color(00,33,99));
+        XSSFColor cantorBlue = new XSSFColor(rgb, new DefaultIndexedColorMap());
         ((XSSFCellStyle) headerStyle).setFillForegroundColor(cantorBlue);
         headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 
@@ -145,7 +148,7 @@ public class XLSXOutputFormatter implements OutputFormatter {
                         cell.setCellValue(d.toLocalDateTime());
                     }
                     cell.setCellStyle(dateTimeDataStyle);
-                } else if( JdbcUtils.isNumeric(md.getColumnType(i)) ) {
+                } else if( isNumeric(md.getColumnType(i)) ) {
                     double d = results.getDouble(i);
                     cell.setCellStyle(numericDataStyle);
                     cell.setCellValue(d);
@@ -200,7 +203,6 @@ public class XLSXOutputFormatter implements OutputFormatter {
         }
         this.workbook.write(this.os);
         this.workbook.close();
-        this.workbook.dispose();
         this.os.flush();
         this.os.close();
         log.info("Closed execution");
@@ -212,7 +214,7 @@ public class XLSXOutputFormatter implements OutputFormatter {
         String title = baseTitle;
         int count = 1;
         while(this.workbook.getSheet(title) != null) {
-            title = WorkbookUtil.createSafeSheetName(new StringBuffer().append(count).append('_').append(baseTitle).toString());
+            title = WorkbookUtil.createSafeSheetName(String.valueOf(count) + '_' + baseTitle);
             count++;
         }
         log.info("Creating sheetname {}", title);
@@ -221,4 +223,10 @@ public class XLSXOutputFormatter implements OutputFormatter {
         return sheet;
     }
 
+    public static boolean isNumeric(int sqlType) {
+        return (Types.BIT == sqlType || Types.BIGINT == sqlType || Types.DECIMAL == sqlType ||
+                Types.DOUBLE == sqlType || Types.FLOAT == sqlType || Types.INTEGER == sqlType ||
+                Types.NUMERIC == sqlType || Types.REAL == sqlType || Types.SMALLINT == sqlType ||
+                Types.TINYINT == sqlType);
+    }
 }

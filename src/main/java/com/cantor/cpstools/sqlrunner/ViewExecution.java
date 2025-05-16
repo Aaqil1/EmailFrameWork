@@ -63,51 +63,39 @@ public class ViewExecution {
 		getOutputFormatter().close(this);
 	}
 
-	private static boolean execCommand(Connection conn, String command, ViewExecution ve, ViewMetaData vm)
+	private boolean execCommand(Connection conn, String command, ViewExecution ve, ViewMetaData vm)
 			throws Exception {
 		
 		int rsType  = vm.getViewDataSource().getResultSetType();
 		int rsConcurr = vm.getViewDataSource().getResultSetConcurrency();
-		
-		Statement statement = conn.createStatement(rsType, rsConcurr);
+
+		log.info("Executing Command (MultyRs={}):\n---Begin---\n{}\n---End---", vm.getMultyRs(), command);
+
+		PreparedStatement statement = conn.prepareStatement(command, rsType, rsConcurr);
 		boolean hadResult = false;
-
-		log.info("Executing Command:\n---Begin---\n{}\n---End---", command);
-		boolean hasResultSet = false;
-		ResultSet rs = null;
+		ResultSet nextRS = null;
 		try {
-			if (vm.getMultyRs() != null && TRUE_STRING.equals(vm.getMultyRs())) {
-				boolean nextResultSet = true;
-				PreparedStatement pstmt = conn.prepareStatement(command, ResultSet.TYPE_SCROLL_INSENSITIVE,
-						ResultSet.CONCUR_READ_ONLY);
-				ResultSet procRs = pstmt.executeQuery();
-				int counter = 1;
-				while (nextResultSet) {
-					if (vm.getProcessHeaders() != null && YES.equalsIgnoreCase(vm.getProcessHeaders())) {
-						if (counter % 2 == 0) {
-							ve.getOutputFormatter().processResults(procRs, ve, vm);
-						} else {
-							procRs.next();
-							String header = procRs.getString(vm.getHeaderColumnName());
-							vm.setViewTitle(header);
-						}
-					} else {
-						ve.getOutputFormatter().processResults(procRs, ve, vm);
-					}
+			statement.execute();
+			nextRS = statement.getResultSet();
+			if(nextRS == null) {
+				// in some cases the first result is null but resaults do exist.  this is a workaround for that
+				nextRS = getNextNonNullResultSetForStatement(statement);
+			}
+			log.info("First ResultSet for processing: {}, column list {}", nextRS, colList(nextRS));
 
-					if (!pstmt.getMoreResults()) {
-						nextResultSet = false;
-					} else {
-						procRs = pstmt.getResultSet();
-					}
-					counter++;
+			while(nextRS != null) {
+				if (vm.getProcessHeaders() != null && YES.equalsIgnoreCase(vm.getProcessHeaders()) && columnExists(nextRS, vm.getHeaderColumnName())) {
+					nextRS.next();
+					String header = nextRS.getString(vm.getHeaderColumnName());
+					vm.setViewTitle(header);
+				} else {
+					ve.getOutputFormatter().processResults(nextRS, ve, vm);
 				}
-				procRs.close();
-				pstmt.close();
-				hasResultSet = true;
-			} else {
-				hasResultSet = statement.execute(command);
-				rs = statement.getResultSet();
+				if (vm.getMultyRs() != null && TRUE_STRING.equals(vm.getMultyRs())) {
+					//if multiple RS support is enabled then process the next set of results until no more are returned/
+					nextRS = getNextNonNullResultSetForStatement(statement);
+					log.info("Next ResultSet for processing: {}, column list {}", nextRS, colList(nextRS));
+				}
 			}
 		} catch (SQLException e) {
 			log.error("Error {}", e.toString(), e);
@@ -120,8 +108,8 @@ public class ViewExecution {
 			conn.commit();
 		}
 
-		if (hasResultSet && rs != null && rs.isBeforeFirst()) {
-			ve.getOutputFormatter().processResults(rs, ve, vm);
+		if (nextRS != null) {
+			ve.getOutputFormatter().processResults(nextRS, ve, vm);
 			hadResult = true;
 			log.info("Results processed for this command");
 		} else {
@@ -129,7 +117,7 @@ public class ViewExecution {
 		}
 
 		try {
-			rs.close();
+			nextRS.close();
 		} catch (Exception e) {
 			// Ignore to workaround a bug in Jakarta DBCP
 		}
@@ -142,4 +130,39 @@ public class ViewExecution {
 		return hadResult;
 	}
 
+	private boolean columnExists(ResultSet rs, String columnLabel) {
+		if(rs == null) return false;
+		try {
+			if ( rs.findColumn(columnLabel) >= 0 ) return true;
+		} catch (SQLException ignored) { }
+		return false;
+    }
+
+	// assumption, the current RS pointer is to be discarded
+	private ResultSet getNextNonNullResultSetForStatement(Statement statement) {
+		int trycount=0;
+		try {
+			int stmtUpdateCount = statement.getUpdateCount();
+			boolean moreResults = statement.getMoreResults();
+			while( !((!moreResults) && stmtUpdateCount == -1) && trycount++ < 1000) {
+				ResultSet rs = statement.getResultSet();
+				if(rs!=null) return rs;
+				stmtUpdateCount = statement.getUpdateCount();
+				moreResults = statement.getMoreResults();
+			}
+		} catch (SQLException e) {
+			log.debug("Caught SQLException: {}", e.toString());
+		}
+		return null;
+    }
+
+	private static String colList (ResultSet rs) throws SQLException {
+		if(rs == null) return "";
+		StringBuilder sb = new StringBuilder();
+		for( int i=1; i<=rs.getMetaData().getColumnCount(); i++ ) {
+			if(!sb.isEmpty()) sb.append(", ");
+			sb.append(rs.getMetaData().getColumnName(i));
+		}
+		return sb.toString();
+	}
 }

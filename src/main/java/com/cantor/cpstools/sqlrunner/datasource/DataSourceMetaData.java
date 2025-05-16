@@ -1,8 +1,10 @@
 package com.cantor.cpstools.sqlrunner.datasource;
 
 import java.sql.Connection;
+import java.sql.Driver;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
+import java.util.Iterator;
 
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
@@ -31,12 +33,17 @@ public class DataSourceMetaData {
 	//TODO pooling or at least caching
 	synchronized
 	public Connection getConnection() throws Exception {
-		Class.forName(this.getJdbcDriverClass());
+		log.info("Registering JDBC Driver {}", this.getJdbcDriverClass());
+		Driver drv = (Driver)Class.forName(this.getJdbcDriverClass()).getDeclaredConstructor().newInstance();
+		log.info("Loaded JDBC Driver {}", drv);
+		DriverManager.registerDriver(drv); // older drivers need this?
+		log.info("Completed Registering JDBC Driver {}", this.getJdbcDriverClass());
 
 		Connection conn;
 		String dbUser = this.getJdbcDbUser();
 		String dbPass = this.getJdbcDbPass();
 		String jdbcURL = this.getJdbcURL();
+		log.info("Connecting to database...");
 		if (dbUser == null || dbPass == null) {
 			conn = DriverManager.getConnection(jdbcURL);
 		} else {
