@@ -68,11 +68,15 @@ public class XLSXOutputFormatter implements OutputFormatter {
         headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 
         // header font
-        Font font = this.workbook.createFont();
-        font.setFontName("Arial");
-        font.setBold(true);
-        font.setColor(IndexedColors.WHITE.index);
-        headerStyle.setFont(font);
+        Font headerFont = this.workbook.createFont();
+        headerFont.setFontName("Arial");
+        headerFont.setBold(true);
+        headerFont.setColor(IndexedColors.WHITE.index);
+        headerStyle.setFont(headerFont);
+
+        //row font
+        Font rowFont = this.workbook.createFont();
+        rowFont.setFontName("Arial");
 
         int visibleColumnCount = 0;
         ResultSetMetaData md = results.getMetaData();
@@ -93,23 +97,28 @@ public class XLSXOutputFormatter implements OutputFormatter {
         CellStyle strDataStyle = workbook.createCellStyle();
         strDataStyle.setWrapText(true);
         strDataStyle.setDataFormat((short)BuiltinFormats.getBuiltinFormat("0"));
+        strDataStyle.setFont(rowFont);
         //strDataStyle.setShrinkToFit(true);
         
         CellStyle intDataStyle = workbook.createCellStyle();
         DataFormat intDataFormat = workbook.createDataFormat();
         intDataStyle.setDataFormat(intDataFormat.getFormat("#,##0"));
+        intDataStyle.setFont(rowFont);
 
         CellStyle numericDataStyle = workbook.createCellStyle();
         DataFormat numericDataFormat = workbook.createDataFormat();
         numericDataStyle.setDataFormat(numericDataFormat.getFormat("#,##0.00;[Red](#,##0.00)"));
+        numericDataStyle.setFont(rowFont);
 
         CellStyle dateDataStyle = workbook.createCellStyle();
         DataFormat dateDataFormat = workbook.createDataFormat();
         dateDataStyle.setDataFormat(dateDataFormat.getFormat("dd-mmm-yy"));
+        dateDataStyle.setFont(rowFont);
 
         CellStyle dateTimeDataStyle = workbook.createCellStyle();
         DataFormat dateTimeDataFormat = workbook.createDataFormat();
         dateTimeDataStyle.setDataFormat(dateTimeDataFormat.getFormat("dd-mmm-yy h:mm"));
+        dateTimeDataStyle.setFont(rowFont);
 
         int rowPlusHeaderCount = 1;
         while (results.next()) {
@@ -124,10 +133,15 @@ public class XLSXOutputFormatter implements OutputFormatter {
                 Cell cell = row.createCell(cellNum);
                 
                 log.trace("{} - {}", md.getColumnName(i), md.getColumnTypeName(i));
-                
-                if( Types.INTEGER == md.getColumnType(i) ) {
-                    int d = results.getInt(i);
-                    cell.setCellStyle(intDataStyle);
+
+                if( isNumeric(md.getColumnType(i)) ) {
+                    int decimalPlaces = getDecimalPlaces(md.getColumnType(i));
+                    if( decimalPlaces == 0 ) {
+                        cell.setCellStyle(intDataStyle);
+                    } else {
+                        cell.setCellStyle(numericDataStyle);
+                    }
+                    double d = results.getDouble(i);
                     cell.setCellValue(d);
                 } else if( Types.BOOLEAN == md.getColumnType(i) || Types.BIT == md.getColumnType(i)) {
                     boolean d = results.getBoolean(i);
@@ -148,11 +162,7 @@ public class XLSXOutputFormatter implements OutputFormatter {
                         cell.setCellValue(d.toLocalDateTime());
                     }
                     cell.setCellStyle(dateTimeDataStyle);
-                } else if( isNumeric(md.getColumnType(i)) ) {
-                    double d = results.getDouble(i);
-                    cell.setCellStyle(numericDataStyle);
-                    cell.setCellValue(d);
-                } else {
+                } else  {
                     cell.setCellStyle(strDataStyle);
                     cell.setCellValue(getColumnValueAsString(results, i));
                 }
@@ -221,12 +231,5 @@ public class XLSXOutputFormatter implements OutputFormatter {
         SXSSFSheet sheet  = workbook.createSheet(title);
         sheet.trackAllColumnsForAutoSizing();
         return sheet;
-    }
-
-    public static boolean isNumeric(int sqlType) {
-        return (Types.BIT == sqlType || Types.BIGINT == sqlType || Types.DECIMAL == sqlType ||
-                Types.DOUBLE == sqlType || Types.FLOAT == sqlType || Types.INTEGER == sqlType ||
-                Types.NUMERIC == sqlType || Types.REAL == sqlType || Types.SMALLINT == sqlType ||
-                Types.TINYINT == sqlType);
     }
 }

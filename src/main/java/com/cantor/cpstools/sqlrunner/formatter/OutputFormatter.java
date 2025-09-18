@@ -28,16 +28,35 @@ public interface OutputFormatter {
 	public void outputEmptyMessage(ViewExecution ve, ViewMetaData vmd) throws Exception;
 	
 	public void close(ViewExecution ve) throws Exception;
-	
-	
-	// DbUtils or something might be better
+
+    default boolean isNumeric(int sqlType) {
+        return (Types.TINYINT == sqlType || Types.BIGINT == sqlType || Types.DECIMAL == sqlType ||
+                Types.DOUBLE == sqlType || Types.FLOAT == sqlType || Types.INTEGER == sqlType ||
+                Types.NUMERIC == sqlType || Types.REAL == sqlType || Types.SMALLINT == sqlType );
+    }
+
+    default int getDecimalPlaces(int sqlType) {
+        if( sqlType == Types.TINYINT || sqlType == Types.BIGINT || sqlType == Types.INTEGER || sqlType == Types.SMALLINT ) {
+            return 0;
+        } else if( sqlType == Types.DECIMAL || sqlType == Types.NUMERIC ) {
+            return 2; // could be anything, but 2 is a reasonable default
+        } else if( sqlType == Types.DOUBLE || sqlType == Types.FLOAT || sqlType == Types.REAL ) {
+            return 2; // maybe needs different value later so separate logic
+        }
+        return 2; // default fallback
+    }
+
+    // DbUtils or something might be better
 	default String getColumnValueAsString(ResultSet rs, int column) throws SQLException {
 		String stringValue = rs.getString(column);
 		if( StringUtils.isBlank(stringValue)) return "";
 		ResultSetMetaData rsmd = rs.getMetaData();
-		if( rsmd.getColumnType(column) == Types.NUMERIC || rsmd.getColumnType(column) == Types.DECIMAL || rsmd.getColumnType(column) == Types.FLOAT || rsmd.getColumnType(column) == Types.DOUBLE) {
+		if( isNumeric(rsmd.getColumnType(column)) ) {
+            int decimalPlaces = getDecimalPlaces(rsmd.getColumnType(column));
 			Double v = rs.getDouble(column);
-			DecimalFormat df = new DecimalFormat();
+            DecimalFormat df = new DecimalFormat();
+            df.setMinimumFractionDigits(decimalPlaces);
+            df.setMaximumFractionDigits(decimalPlaces);
 			return df.format(v);
 		} else if( rsmd.getColumnType(column) == Types.BOOLEAN || rsmd.getColumnType(column) == Types.BIT ) {
 			Boolean v = rs.getBoolean(column);

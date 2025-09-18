@@ -126,7 +126,7 @@ public class ProcessInfo {
 				String thisViewSqlFile = (String) thisViewConfig.get("input-sql");
 				String thisViewTitle = replaceTokens( (String) thisViewConfig.get("title") );
 				String thisViewOutputFormat = (String) thisViewConfig.get("output-format");
-				String thisViewOutputGroup = (String) thisViewConfig.get("output-group");
+				String thisViewOutputGroup = replaceTokens((String) thisViewConfig.get("output-group")).replace('','_');
 				boolean hideEmpty = (Boolean) thisViewConfig.get("hide-empty");
 				String multyRs = (String) thisViewConfig.get("multyRs");	
 				String processHeaders = (String) thisViewConfig.get("processHeaders");
