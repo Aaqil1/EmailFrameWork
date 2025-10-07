@@ -106,7 +106,31 @@ public class ProcessInfo {
 			Map<String, Object> viewConfig = (Map<String, Object>) yamlConfigMap.get("views");
 
 			Map<String, Object> datasourcesConfig = (Map<String, Object>) yamlConfigMap.get("datasources");
-			for(String dsId : datasourcesConfig.keySet() ) {
+            if( datasourcesConfig.containsKey("include-file") ) {
+                String incFile = (String) datasourcesConfig.get("include-file");
+                File iFileFile = new File(this.viewBaseDir,incFile);
+                String includeFile = iFileFile.getCanonicalPath();
+                if( !iFileFile.exists() || !iFileFile.canRead() ) {
+                    throw new IllegalArgumentException("Included data source file "+incFile+" ("+includeFile+") does not exist or is not readable");
+                }
+
+                log.info("** Additional data source config being sourced from local file {} ==> {}", incFile, includeFile);
+                datasourcesConfig.remove("include-file");
+                Map<String, Object> includedDataSources = loadConfig(includeFile);
+
+                if( includedDataSources.containsKey("include-file") ) {
+                    throw new IllegalArgumentException("Included data source file "+includeFile+" cannot itself include another file");
+                }
+
+                for(String dsId : includedDataSources.keySet() ) {
+                    if( datasourcesConfig.containsKey(dsId) ) {
+                        log.warn("!!!! Data Source ID {} exists in both included file and base config. LOADED/INCLUDED DEFINITION WILL TAKE PRECEDENCE!", dsId);
+                    }
+                }
+                datasourcesConfig.putAll(includedDataSources);
+            }
+
+            for(String dsId : datasourcesConfig.keySet() ) {
 				Map<String, Object> thisConfig = (Map<String, Object>) datasourcesConfig.get(dsId);
 				String jdbcDriverClass = (String) thisConfig.get("driver");
 				String jdbcURL = (String) thisConfig.get("url");
